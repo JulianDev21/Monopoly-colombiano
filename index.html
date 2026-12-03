@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--fg);font-family:ui-rounded,system-ui,-appl
 #mid{grid-area:2/2/11/11;background:linear-gradient(160deg,var(--mid),var(--cell));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;text-align:center}
 .flag{width:100%;border-radius:8px;padding:5px;background:linear-gradient(#fcd116 50%,#003893 50% 75%,#ce1126 75%);color:#fff;font-weight:900;letter-spacing:3px;font-size:21px;text-shadow:0 1px 3px #000}
 .sub{font-size:11px;font-weight:800;letter-spacing:4px}
-.dice{font-size:54px;line-height:1}
+.dice{font-size:54px;line-height:1}.tm{font-weight:900;color:#e53935;margin-left:6px}
 .turn{font-weight:800;font-size:14px}
 .lg{font-size:11px;opacity:.85;line-height:1.3;min-height:56px;width:100%}
 .lg div:first-child{font-weight:800;opacity:1}
@@ -61,7 +61,7 @@ button:active{transform:translateY(1px)}
 textarea{width:100%;max-width:340px;height:90px;font-size:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);-webkit-user-select:text;user-select:text}#st h2{margin:0}#st p{margin:0;text-align:center;max-width:340px}
 </style></head><body>
 <div id="app"><div id="pl"></div><div id="bd"></div>
-<div id="bar"><button id="br" class="pri" disabled>🎲 Tirar</button><button id="bm" disabled>🏠 Propiedades</button><button id="be" disabled>⏭ Terminar</button><button id="bs" style="flex:none;width:48px;padding:13px 0">🔊</button></div></div>
+<div id="bar"><button id="br" class="pri" disabled>🎲 Tirar</button><button id="bm" disabled>🏠 Propiedades</button><button id="be" disabled>⏭ Terminar</button></div><div id="bar"><button id="bt" disabled>🤝 Intercambiar</button><button id="bw" disabled>🏳️ Rendirse</button><button id="bs" style="flex:none;width:52px;padding:13px 0">🔊</button></div></div>
 <div id="md"></div>
 <div id="st"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -84,8 +84,8 @@ const xy=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const owned=pi=>S.map((s,i)=>i).filter(i=>O[i]===pi);
 const full=(pi,i)=>GR[S[i].g].every(j=>O[j]===pi);
 function say(t){logs.unshift(t);logs.length=Math.min(logs.length,4);render()}
-function ask(html,btns=[],who=-1){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';r(b.dataset.i)}}})}
-async function show(pi,html,btns){if(P[pi].bot){await sleep(1100);return btns[btns.length-1][0]}return ask(html,btns,pi)}
+function ask(html,btns=[],who=-1,tm=0){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns,tm);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';if(tm&&!isG)setT(()=>{md.style.display='none';r(btns[0][0])});md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';if(tm&&!isG)clrT();r(b.dataset.i)}}})}
+async function show(pi,html,btns){if(P[pi].bot){await sleep(1100);return btns[btns.length-1][0]}return ask(html,btns,pi,1)}
 function pcard(i){const s=S[i];let h=`<div class="pc"><div class="ph" style="background:${s.g?COL[s.g]:'var(--mid)'}">${s.e}</div><h3>${s.n}</h3>`;
  if(s.t==='p')h+=`<p>Precio $${s.pr}M · Casa $${s.hc}M</p><p>Alquiler: ${s.rn} · set completo ${s.rn*2}</p><p>Con casas: ${MU.slice(1).map(m=>m*s.rn).join(' · ')} (hotel)</p>`;
  else if(s.t==='r')h+='<p>Precio $200M. Alquiler 25 / 50 / 100 / 200 según cuántos transportes tengas.</p>';
@@ -101,12 +101,12 @@ function render(){
   const band=s.t==='p'?`<div class="band" style="background:${COL[s.g]}">${H[i]>4?'<i class="ht"></i>':'<i class="hs"></i>'.repeat(H[i])}</div>`:'';
   const own=O[i]>=0?`<u style="background:${P[O[i]].col}"></u>`:'';
   h+=`<div class="c${i%10==0?' k':''}${M[i]?' mo':''}" style="grid-area:${r}/${c}" data-i="${i}">${band}<div class="e">${s.e}</div><div class="nm${s.n.length>9?' sm':''}">${s.n}</div>${s.pr?`<div class="pr">${s.pr}</div>`:''}${own}<div class="tks">${tk}</div></div>`});
- h+=`<div id="mid"><div class="flag">MONOPOLY</div><div class="sub">COLOMBIA 🇨🇴</div><div class="dice">${DI[last[0]-1]}${DI[last[1]-1]}</div><div class="turn">${cp.e} Turno de ${cp.name}</div><div class="lg">${logs.map(l=>`<div>${l}</div>`).join('')}</div></div>`;
+ h+=`<div id="mid"><div class="flag">MONOPOLY</div><div class="sub">COLOMBIA 🇨🇴</div><div class="dice">${DI[last[0]-1]}${DI[last[1]-1]}</div><div class="turn">${cp.e} Turno de ${cp.name}${TL>0?`<span class="tm">⏱ ${TL}s</span>`:''}</div><div class="lg">${logs.map(l=>`<div>${l}</div>`).join('')}</div></div>`;
  $('bd').innerHTML=h;
  $('pl').innerHTML=P.map((p,i)=>`<div class="chip${i===cur?' on':''}${p.out?' out':''}" style="--c:${p.col}">${p.e}<span>${p.name}</span><b>$${p.cash}M</b></div>`).join('');
- const mine=isG?cur===ME:!P[cur].remote;$('br').disabled=!(mine&&want==='roll');$('be').disabled=!(mine&&want==='end');$('bm').disabled=!(mine&&want);if(!isG)bc()}
-const btn=w=>new Promise(r=>{want=w;res=r;render()});
-function press(w){if(want===w&&res){const r=res;res=null;want='';render();r()}}
+ const mine=isG?cur===ME:!P[cur].remote;$('br').disabled=!(mine&&want==='roll');$('be').disabled=!(mine&&want==='end');$('bm').disabled=!(mine&&want);$('bt').disabled=!(mine&&want);$('bw').disabled=!(mine&&want);if(!isG)bc()}
+const btn=w=>new Promise(r=>{want=w;res=r;armBtn();render()});
+function press(w){if(want===w&&res){const r=res;res=null;want='';clrT();render();r()}}
 async function roll(){for(let k=0;k<7;k++){last=[1+Math.random()*6|0,1+Math.random()*6|0];sfx('dice');render();await sleep(70)}
  last=[1+Math.random()*6|0,1+Math.random()*6|0];render();await sleep(300);return last}
 async function step(pi){const p=P[pi];p.pos=(p.pos+1)%40;if(p.pos===0){p.cash+=200;sfx('coin');say(`${p.e} pasa por la Salida: +$200M`)}sfx('step');render();await sleep(130)}
@@ -119,7 +119,7 @@ function liquidate(pi,need){const p=P[pi];while(p.cash<need){let i=owned(pi).fil
 async function pay(pi,amt,to){const p=P[pi];if(p.cash<amt){liquidate(pi,amt);say(`${p.name} vende/hipoteca para pagar`)}
  if(p.cash<amt){await bankrupt(pi,to);return false}
  p.cash-=amt;if(to>=0)P[to].cash+=amt;sfx('pay');render();return true}
-async function bankrupt(pi,to){const p=P[pi];sfx('bust');say(`💥 ${p.name} quebró`);
+async function bankrupt(pi,to,why){const p=P[pi];sfx('bust');say(why||`💥 ${p.name} quebró`);
  S.forEach((s,i)=>{if(O[i]===pi){H[i]=0;if(to>=0)O[i]=to;else{O[i]=-1;M[i]=0}}});
  if(to>=0)P[to].cash+=Math.max(0,p.cash);p.cash=0;p.out=true;render();await sleep(1000)}
 function rent(i){const s=S[i],o=O[i];
@@ -127,9 +127,9 @@ function rent(i){const s=S[i],o=O[i];
  if(s.t==='u')return (last[0]+last[1])*([12,28].every(j=>O[j]===o)?10:4);
  return H[i]?s.rn*MU[H[i]]:s.rn*(full(o,i)?2:1)}
 async function offer(pi,i){const p=P[pi],s=S[i];
- if(p.cash<s.pr){say(`${p.name} no alcanza para ${s.n}`);if(!p.bot)await ask(pcard(i)+'<p>No te alcanza el dinero.</p>',[['x','OK']],pi);return}
- const ok=p.bot?p.cash-s.pr>=100:(await ask(pcard(i)+`<p>Tienes $${p.cash}M</p>`,[['n','No comprar'],['y',`Comprar $${s.pr}M`,'pri']],pi))==='y';
- if(ok){sfx('buy');p.cash-=s.pr;O[i]=pi;say(`${p.e} ${p.name} compró ${s.n}`)}}
+ if(p.cash<s.pr){say(`${p.name} no alcanza para ${s.n}`);if(!p.bot)await ask(pcard(i)+'<p>No te alcanza el dinero.</p>',[['x','OK']],pi,1);await auction(i,pi);return}
+ const ok=p.bot?p.cash-s.pr>=100:(await ask(pcard(i)+`<p>Tienes $${p.cash}M</p>`,[['n','No comprar'],['y',`Comprar $${s.pr}M`,'pri']],pi,1))==='y';
+ if(ok){sfx('buy');p.cash-=s.pr;O[i]=pi;say(`${p.e} ${p.name} compró ${s.n}`)}else await auction(i,pi)}
 async function draw(pi,type){const p=P[pi],dk=DK[type],c=dk.a[dk.i++%dk.a.length];const v=(c.m>0||c.g!=null||c.k||c.e||c.pg)?1:0;sfx(v?'card':'jail');say(`${type==='ch'?'🎟️':'🤝'} ${c.t}`);
  await show(pi,`<div class="pc"><div class="ph" style="background:${v?'#2e9e5b':'#c62828'};color:#fff">${v?'🍀 FORTUNA':'💀 DESGRACIA'}<div style="font-size:13px">${type==='ch'?'Lotería':'Minga'}</div></div><p style="font-size:17px;margin:12px 0">${c.t}</p></div>`,[['o','OK','pri']]);
  if(c.m>0)p.cash+=c.m;else if(c.m<0)await pay(pi,-c.m,-1);
@@ -164,13 +164,13 @@ async function game(){
  while(!over){
   const pi=cur,p=P[pi];
   if(!p.out){
-   let dc=0;
+   let dc=0,sk=0;
    for(;;){
-    if(p.bot){botPrep(pi);render();await sleep(700)}else await btn('roll');
+    if(p.bot){botPrep(pi);render();await sleep(700)}else{await btn('roll');if(p.out)break;if(TOF){TOF=0;sk=1;p.idle=(p.idle||0)+1;say(`⏰ ${p.name} no jugó a tiempo (${p.idle}/3)`);if(p.idle>=3)await bankrupt(pi,-1,`🚪 ${p.name} salió por inactividad`);break}p.idle=0}
     if(p.jail>0){
      let ch;
      if(p.bot)ch=p.k?'k':p.cash>350?'pay':'roll';
-     else ch=await ask(`<div class="pc"><div class="ph">⛓️</div><h3>Estás en la cárcel</h3><p>Intentos restantes: ${p.jail}</p></div>`,[['roll','🎲 Dobles'],['pay','💸 $50M'],...(p.k?[['k','🃏 Carta']]:[])],pi);
+     else ch=await ask(`<div class="pc"><div class="ph">⛓️</div><h3>Estás en la cárcel</h3><p>Intentos restantes: ${p.jail}</p></div>`,[['roll','🎲 Dobles'],['pay','💸 $50M'],...(p.k?[['k','🃏 Carta']]:[])],pi,1);
      if(ch==='k'){p.k--;p.jail=0;say(`${p.e} usa carta y sale`)}
      else if(ch==='pay'){p.jail=0;await pay(pi,50,-1)}
      else{const d=await roll();
@@ -186,7 +186,7 @@ async function game(){
     if(p.out||p.jail>0||d[0]!==d[1])break;
     say('¡Dobles! Tira otra vez');
    }
-   if(!p.out){if(p.bot){botPrep(pi);await sleep(500)}else await btn('end')}
+   if(!p.out&&!sk){if(p.bot){botPrep(pi);await sleep(500)}else{await btn('end');TOF=0}}
   }
   const alive=P.filter(x=>!x.out);
   if(alive.length<2){over=true;sfx('win');await ask(`<div class="pc"><div class="ph">🏆</div><h3>¡${alive[0].name} ganó!</h3><p>${alive[0].e} Se quedó con toda Colombia.</p></div>`,[['r','Jugar de nuevo','pri']]);setup();return}
@@ -198,12 +198,52 @@ function setup(){const st=$('st');st.style.display='flex';
  st.innerHTML=`<div class="flag">🇨🇴 COLOMBIA 🇨🇴</div><h1>MONOPOLY</h1><p style="margin:0;opacity:.8;text-align:center">Compra ciudades, construye y arruina a tus rivales</p>`+cfg.map((c,i)=>`<div class="sr"><b>${EM[i]}</b><input value="${c.n}" maxlength="12" oninput="cfg[${i}].n=this.value"><button data-k="${i}">${['⛔ No juega','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</button></div>`).join('')+`<button id="go" class="pri" style="flex:none;width:100%;max-width:340px;padding:16px;font-size:18px">¡Jugar!</button><button id="jn" style="flex:none;width:100%;max-width:340px">📱 Unirme a la partida de un amigo</button><small id="er" style="color:#e53935"></small>`;
  st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=cfg[+b.dataset.k];c.s=(c.s+1)%4;setup()});
  $('jn').onclick=joinUI;$('go').onclick=async()=>{if(cfg.filter(c=>c.s).length<2){$('er').textContent='Necesitas al menos 2 jugadores';return}if(cfg.some(c=>c.s===3))await lobby();start()}}
-let PR=null,CN={},HC=null,RC='',bcT=0,seatOk=0,LU=null;
+let PR=null,CN={},HC=null,RC='',bcT=0,seatOk=0,LU=null,TL=0,TOF=0,tEnd=0,tCb=null;
+const setT=cb=>{tEnd=Date.now()+40000;tCb=cb;TL=40},clrT=()=>{tEnd=0;tCb=null;TL=0};
+setInterval(()=>{if(isG||!tEnd)return;const s=Math.ceil((tEnd-Date.now())/1000);if(s<=0){const f=tCb;clrT();render();f&&f()}else if(s!==TL){TL=s;render()}},250);
+const armBtn=()=>{if(want&&P[cur]&&!P[cur].bot)setT(()=>{TOF=1;press(want)})};
+async function surrender(pi){const p=P[pi];await bankrupt(pi,-1,`🏳️ ${p.name} se rindió`);if(want&&cur===pi)press(want)}
+async function auction(i,from){const s=S[i];let bid=0,win=-1,act=[],j=0;
+ for(let n=1;n<=P.length;n++){const k=(from+n)%P.length;if(!P[k].out)act.push(k)}
+ say(`🔨 Subasta de ${s.n}`);
+ while(act.length>(win>=0?1:0)){const x=j%act.length,k=act[x],p=P[k];
+  if(k===win){j=x+1;continue}
+  let ch='p';
+  if(p.cash>=bid+10){
+   if(p.bot){await sleep(600);ch=bid+10<=s.pr*.8&&p.cash-bid-10>=100?'a':'p'}
+   else{const bt=[['p','Pasar'],['a','+$10M']];if(p.cash>=bid+50)bt.push(['b','+$50M']);
+    ch=await ask(pcard(i)+`<h3>🔨 Subasta</h3><p>Oferta actual: <b>$${bid}M</b>${win>=0?' ('+P[win].name+')':''}</p><p>${p.e} ${p.name}: tienes $${p.cash}M</p>`,bt,k,1)}}
+  if(ch==='p'){act.splice(x,1);j=x;say(`${p.e} ${p.name} pasa`)}
+  else{bid+=ch==='b'?50:10;win=k;j=x+1;sfx('coin');say(`${p.e} ofrece $${bid}M`)}}
+ if(win>=0){P[win].cash-=bid;O[i]=win;sfx('buy');say(`🔨 ${P[win].e} ${P[win].name} ganó ${s.n} por $${bid}M`)}
+ else say(`Nadie quiso ${s.n}`)}
+async function trade(pi){const me=P[pi],ot=P.map((p,k)=>k).filter(k=>k!==pi&&!P[k].out);if(!ot.length)return;
+ let tk=ot[0];if(ot.length>1){const r=await ask('<h3 style="margin:0">🤝 ¿Con quién intercambiar?</h3>',[...ot.map(k=>[String(k),P[k].e+' '+P[k].name]),['x','Cancelar']],pi);if(r==='x')return;tk=+r}
+ const you=P[tk],G=new Set(),T=new Set();let cg=0,ct=0;
+ const okp=k=>owned(k).filter(i=>!(S[i].g&&GR[S[i].g].some(j=>H[j])));
+ const row=(i,s,x)=>`<button data-i="${x}${i}" style="flex:none;padding:6px 8px;font-size:12px;margin:2px${s.has(i)?';background:#fcd116;color:#000':''}">${S[i].e} ${S[i].n}</button>`;
+ const cb=(x,t)=>`<button data-i="${x}" style="flex:none;padding:4px 12px;font-size:13px">${t}</button>`;
+ const nm=(s,c)=>[...s].map(i=>S[i].e+S[i].n).join(', ')+(c?(s.size?' + ':'')+'$'+c+'M':'')||'nada';
+ for(;;){
+  const r=await ask(`<h3 style="margin:0">🤝 Intercambio con ${you.e} ${you.name}</h3><p>Tú das (toca para elegir):</p><div>${okp(pi).map(i=>row(i,G,'g')).join('')||'—'}</div><p>Dinero que das: <b>$${cg}M</b> ${cb('g-','−50')}${cb('g+','+50')}</p><p>Tú recibes:</p><div>${okp(tk).map(i=>row(i,T,'t')).join('')||'—'}</div><p>Dinero que recibes: <b>$${ct}M</b> ${cb('t-','−50')}${cb('t+','+50')}</p>`,[['x','Cancelar'],['go','Proponer','pri']],pi);
+  if(r==='x')return;
+  if(r==='go'){if(G.size||T.size||cg||ct)break;continue}
+  const k=r[0],v=r.slice(1);
+  if(v==='+'){if(k==='g')cg=Math.min(me.cash,cg+50);else ct=Math.min(you.cash,ct+50)}
+  else if(v==='-'){if(k==='g')cg=Math.max(0,cg-50);else ct=Math.max(0,ct-50)}
+  else{const s=k==='g'?G:T,i=+v;s.has(i)?s.delete(i):s.add(i)}}
+ const val=(s,c)=>[...s].reduce((a,i)=>a+S[i].pr,0)+c;let yes;
+ say(`🤝 ${me.name} propone un trato a ${you.name}`);
+ if(you.bot){await sleep(900);yes=val(G,cg)>=val(T,ct)*1.1}
+ else yes=(await ask(`<h3 style="margin:0">🤝 ${me.e} ${me.name} te propone</h3><p>Te da: <b>${nm(G,cg)}</b></p><p>Te pide: <b>${nm(T,ct)}</b></p>`,[['n','Rechazar'],['y','Aceptar','pri']],tk,1))==='y';
+ if(yes&&me.cash>=cg&&you.cash>=ct&&[...G].every(i=>O[i]===pi)&&[...T].every(i=>O[i]===tk)){G.forEach(i=>O[i]=tk);T.forEach(i=>O[i]=pi);me.cash+=ct-cg;you.cash+=cg-ct;sfx('buy');say(`✅ ${me.name} y ${you.name} cerraron el trato`)}
+ else say(`❌ ${you.name} rechazó el trato`)}
+
 const tx=(to,m)=>{if(to==='*'){for(const k in CN)CN[k].open&&CN[k].send(m)}else if(CN[to]&&CN[to].open)CN[to].send(m)};
 const emitC=(t,o)=>{if(HC&&HC.open)HC.send(o)};
-function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P,O,H,M,cur,last,logs,want}})},60)}
-function rask(pi,html,btns){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns})})}
-function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot)manage(pi)}
+function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P,O,H,M,cur,last,logs,want,tl:TL}})},60)}
+function rask(pi,html,btns,tm){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];if(tm)clrT();r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns});if(tm)setT(()=>{tx(CH_[P[pi].id],{t:'c'});RR[pi]&&RR[pi](btns[0][0])})})}
+function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();manage(pi).then(armBtn)}else if(m.t==='tr'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();trade(pi).then(armBtn)}else if(m.t==='sur'&&cur===pi&&want)surrender(pi)}
 function drop(id){const pi=P.findIndex(p=>p.id===id);if(pi<0||!P[pi].remote)return;const p=P[pi];p.remote=false;p.bot=true;say(`📴 ${p.name} se desconectó: ahora juega un bot`);if(RR[pi])RR[pi](RB[pi].slice(-1)[0][0]);if(want&&cur===pi)press(want)}
 function gIn(peer,o){let k=Object.keys(CH_).find(k=>CH_[k]===peer);
  if(o.t==='hello'){if(k==null){k=cfg.findIndex((c,i)=>c.s===3&&CH_[i]==null);if(k<0)return;CH_[k]=peer}tx(peer,{t:'seat',e:EM[k],n:cfg[k].n});LU&&LU();return}
@@ -223,7 +263,7 @@ function joinUI(){const st=$('st');st.innerHTML=`<h2>Unirme a una partida</h2><p
   const p=new Peer();PR=p;p.on('error',e=>fail(e.type==='peer-unavailable'?'No se encontró la sala. Revisa el código.':'Error: '+(e.type||e)));
   p.on('open',()=>{const h=p.connect('mcol-'+c,{reliable:true});HC=h;h.on('open',()=>{done=1;isG=true;a.textContent='Conectado. Buscando tu lugar…';h.send({t:'hello'});setTimeout(()=>{if(!seatOk)a.textContent='La sala está llena o no te asignó lugar'},6000)});h.on('data',gmsg);h.on('close',()=>alert('Se perdió la conexión con el anfitrión'))});
   setTimeout(()=>fail('No se pudo conectar. Revisa el código y tu internet.'),12000)}}
-function gmsg(m){if(m.t==='seat'){seatOk=1;$('st').innerHTML=`<h2>${m.e} ${m.n}</h2><p>¡Estás dentro! Espera a que el anfitrión empiece la partida.</p>`}else if(m.t==='hi')ME=m.me;else if(m.t==='s'){const ol=last.join(),op=P.map(p=>p.pos).join(),oc=P[ME]?P[ME].cash:0;({P,O,H,M,cur,last,logs,want}=m.s);if(last.join()!==ol)sfx('dice');else if(P.map(p=>p.pos).join()!==op)sfx('step');if(P[ME]&&oc){if(P[ME].cash>oc)sfx('coin');else if(P[ME].cash<oc)sfx('pay')}$('st').style.display='none';render()}else if(m.t==='a')ask(m.h,m.b).then(i=>gs({t:'r',i}))}
+function gmsg(m){if(m.t==='seat'){seatOk=1;$('st').innerHTML=`<h2>${m.e} ${m.n}</h2><p>¡Estás dentro! Espera a que el anfitrión empiece la partida.</p>`}else if(m.t==='hi')ME=m.me;else if(m.t==='s'){const ol=last.join(),op=P.map(p=>p.pos).join(),oc=P[ME]?P[ME].cash:0;({P,O,H,M,cur,last,logs,want}=m.s);TL=m.s.tl||0;if(last.join()!==ol)sfx('dice');else if(P.map(p=>p.pos).join()!==op)sfx('step');if(P[ME]&&oc){if(P[ME].cash>oc)sfx('coin');else if(P[ME].cash<oc)sfx('pay')}$('st').style.display='none';render()}else if(m.t==='a')ask(m.h,m.b).then(i=>gs({t:'r',i}));else if(m.t==='c')$('md').style.display='none'}
 function start(){
  P=cfg.map((c,i)=>({name:c.n||'J'+(i+1),bot:c.s===2,remote:c.s===3,id:i,on:c.s,e:EM[i],col:PC[i],pos:0,cash:1500,jail:0,k:0,out:false})).filter(p=>p.on);
  O=Array(40).fill(-1);H=Array(40).fill(0);M=Array(40).fill(0);cur=0;logs=['¡Que gane el mejor negociante!'];last=[1,1];want='';res=null;
@@ -235,7 +275,9 @@ const sfx=n=>{if(snd)SFX[n]()};
 ['touchend','click'].forEach(e=>document.addEventListener(e,()=>{if(!AC)tone(1,.01,'sine',.001);else if(AC.state==='suspended')AC.resume()}));
 $('bs').onclick=()=>{snd=!snd;$('bs').textContent=snd?'🔊':'🔇'};
 const gs=o=>emitC('g',o);$('br').onclick=()=>isG?gs({t:'p',w:'roll'}):press('roll');$('be').onclick=()=>isG?gs({t:'p',w:'end'}):press('end');
-$('bm').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'m'})}else if(want&&!P[cur].bot&&!P[cur].remote)manage(cur)};
+$('bm').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'m'})}else if(want&&!P[cur].bot&&!P[cur].remote){clrT();manage(cur).then(armBtn)}};
+$('bt').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'tr'})}else if(want&&!P[cur].bot&&!P[cur].remote){clrT();trade(cur).then(armBtn)}};
+$('bw').onclick=async()=>{const ok=isG?(want&&cur===ME):(want&&!P[cur].bot&&!P[cur].remote);if(!ok)return;if(await ask('<div class="pc"><h3>🏳️ ¿Rendirte?</h3><p>Perderás tus propiedades y saldrás de la partida.</p></div>',[['n','Cancelar'],['y','Rendirme','pri']])==='y'){if(isG)gs({t:'sur'});else surrender(cur)}};
 $('bd').onclick=e=>{const c=e.target.closest('.c');if(c&&$('md').style.display!=='flex')ask(pcard(+c.dataset.i),[['x','Cerrar','pri']])};
 setup();
 </script></body></html>
