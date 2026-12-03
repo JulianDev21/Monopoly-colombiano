@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Monopoly Colombia</title><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Monopoly Colombia</title>
 <style>
 :root{--bg:#fff3cf;--fg:#1d1a14;--card:#fffdf6;--cell:#fdf3d0;--line:#c9b878;--mid:#ffe9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--fg:#f3ecd8;--card:#1a2540;--cell:#22304f;--line:#44577f;--mid:#16213a;color-scheme:dark}}
@@ -64,6 +64,7 @@ textarea{width:100%;max-width:340px;height:90px;font-size:12px;border-radius:12p
 <div id="bar"><button id="br" class="pri" disabled>🎲 Tirar</button><button id="bm" disabled>🏠 Propiedades</button><button id="be" disabled>⏭ Terminar</button><button id="bs" style="flex:none;width:48px;padding:13px 0">🔊</button></div></div>
 <div id="md"></div>
 <div id="st"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const COL={br:'#8b5a2b',lb:'#7fd3f7',pk:'#e75fa8',or:'#f59a23',rd:'#e53935',yl:'#fdd835',gr:'#2e9e5b',db:'#1e4fb5'};
@@ -194,34 +195,34 @@ async function game(){
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let cfg=[{n:'Tú',s:1},{n:'Don Paisa',s:2},{n:'La Costeña',s:0},{n:'El Rolo',s:0}];
 function setup(){const st=$('st');st.style.display='flex';
- st.innerHTML=`<div class="flag">🇨🇴 COLOMBIA 🇨🇴</div><h1>MONOPOLY</h1><p style="margin:0;opacity:.8;text-align:center">Compra ciudades, construye y arruina a tus rivales</p>`+cfg.map((c,i)=>`<div class="sr"><b>${EM[i]}</b><input value="${c.n}" maxlength="12" oninput="cfg[${i}].n=this.value"><button data-k="${i}">${['⛔ No juega','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</button></div>`).join('')+`<button id="go" class="pri" style="flex:none;width:100%;max-width:340px;padding:16px;font-size:18px">¡Jugar!</button><small id="er" style="color:#e53935"></small>`;
- st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=cfg[+b.dataset.k];c.s=(c.s+1)%3;setup()});
- $('go').onclick=async()=>{if(cfg.filter(c=>c.s).length<2){$('er').textContent='Necesitas al menos 2 jugadores';return}if(cfg.some(c=>c.s===3))await lobby();start()}}
-let RM=null,RC='',myPeer=null,SEQ=0,BUF={},bcT=0,seatOk=0,LU=null;
-function emitC(topic,obj){const s=JSON.stringify(obj),id=++SEQ,n=Math.ceil(s.length/1000)||1;for(let i=0;i<n;i++)RM.emit(topic,{id,i,n,d:s.slice(i*1000,i*1000+1000)}).catch(()=>{})}
-const tx=(to,m)=>emitC('h',{to,m});
-function rcv(msg,cb){const d=msg.data;if(!d||typeof d.d!=='string')return;const k=msg.peer+':'+d.id,b=BUF[k]=BUF[k]||[];b[d.i]=d.d;if(b.filter(x=>x!=null).length===d.n){delete BUF[k];try{cb(JSON.parse(b.join('')))}catch(e){}}}
-function bc(){if(!RM||isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P,O,H,M,cur,last,logs,want}})},100)}
+ st.innerHTML=`<div class="flag">🇨🇴 COLOMBIA 🇨🇴</div><h1>MONOPOLY</h1><p style="margin:0;opacity:.8;text-align:center">Compra ciudades, construye y arruina a tus rivales</p>`+cfg.map((c,i)=>`<div class="sr"><b>${EM[i]}</b><input value="${c.n}" maxlength="12" oninput="cfg[${i}].n=this.value"><button data-k="${i}">${['⛔ No juega','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</button></div>`).join('')+`<button id="go" class="pri" style="flex:none;width:100%;max-width:340px;padding:16px;font-size:18px">¡Jugar!</button><button id="jn" style="flex:none;width:100%;max-width:340px">📱 Unirme a la partida de un amigo</button><small id="er" style="color:#e53935"></small>`;
+ st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=cfg[+b.dataset.k];c.s=(c.s+1)%4;setup()});
+ $('jn').onclick=joinUI;$('go').onclick=async()=>{if(cfg.filter(c=>c.s).length<2){$('er').textContent='Necesitas al menos 2 jugadores';return}if(cfg.some(c=>c.s===3))await lobby();start()}}
+let PR=null,CN={},HC=null,RC='',bcT=0,seatOk=0,LU=null;
+const tx=(to,m)=>{if(to==='*'){for(const k in CN)CN[k].open&&CN[k].send(m)}else if(CN[to]&&CN[to].open)CN[to].send(m)};
+const emitC=(t,o)=>{if(HC&&HC.open)HC.send(o)};
+function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P,O,H,M,cur,last,logs,want}})},60)}
 function rask(pi,html,btns){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns})})}
 function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot)manage(pi)}
 function drop(id){const pi=P.findIndex(p=>p.id===id);if(pi<0||!P[pi].remote)return;const p=P[pi];p.remote=false;p.bot=true;say(`📴 ${p.name} se desconectó: ahora juega un bot`);if(RR[pi])RR[pi](RB[pi].slice(-1)[0][0]);if(want&&cur===pi)press(want)}
 function gIn(peer,o){let k=Object.keys(CH_).find(k=>CH_[k]===peer);
  if(o.t==='hello'){if(k==null){k=cfg.findIndex((c,i)=>c.s===3&&CH_[i]==null);if(k<0)return;CH_[k]=peer}tx(peer,{t:'seat',e:EM[k],n:cfg[k].n});LU&&LU();return}
  if(k!=null)hmsg(+k,o)}
+function hostConn(c){c.on('open',()=>{CN[c.peer]=c});c.on('data',o=>gIn(c.peer,o));c.on('close',()=>{const k=Object.keys(CH_).find(k=>CH_[k]===c.peer);delete CN[c.peer];if(k!=null){drop(+k);if(!P.length||over)delete CH_[k]}})}
 async function lobby(){const st=$('st'),need=cfg.map((c,i)=>c.s===3?i:-1).filter(i=>i>=0);
- try{const room=await claude.use('room');if(!room)throw new Error('Las salas en línea no están disponibles en esta vista. Abre el juego desde tu cuenta de Claude.');
-  if(!RM){RC=Math.random().toString(36).slice(2,6).padEnd(4,'x');RM=await room.join('mc-'+RC);
-   RM.on('g',m=>{if(!m.isMe)rcv(m,o=>gIn(m.peer,o))});
-   RM.onPeers(ch=>ch.left.forEach(p=>{const k=Object.keys(CH_).find(k=>CH_[k]===p.peer);if(k!=null){drop(+k);if(!P.length||over)delete CH_[k]}}))}
- }catch(e){st.innerHTML=`<h2>No se pudo crear la sala</h2><p>${e.message||e.code||e}</p><button class="pri" onclick="location.reload()" style="flex:none;width:200px">Volver</button>`;throw e}
+ st.innerHTML='<h2>Creando sala…</h2>';
+ try{if(typeof Peer==='undefined')throw new Error('No se pudo cargar PeerJS. Revisa tu internet.');
+  if(!PR){await new Promise((ok,no)=>{const mk=n=>{RC=Math.random().toString(36).slice(2,6).padEnd(4,'x');const p=new Peer('mcol-'+RC);p.on('open',()=>{PR=p;p.on('connection',hostConn);ok()});p.on('error',e=>{if(e.type==='unavailable-id'&&n<4)mk(n+1);else no(e)})};mk(0);setTimeout(()=>no(new Error('Tiempo agotado conectando con el servidor de salas')),12000)})}
+ }catch(e){st.innerHTML=`<h2>No se pudo crear la sala</h2><p>${e.message||e.type||e}</p><button class="pri" onclick="location.reload()" style="flex:none;width:200px">Volver</button>`;throw e}
  await new Promise(done=>{LU=()=>{const n=need.filter(i=>CH_[i]!=null).length;st.innerHTML=`<h2>Sala en línea</h2><p>Tus amigos abren el juego, tocan “Unirme” y escriben este código:</p><div style="font-size:56px;font-weight:900;letter-spacing:8px">${RC.toUpperCase()}</div><p>Conectados: ${n} de ${need.length}</p>${need.map(i=>`<p>${EM[i]} ${cfg[i].n}: ${CH_[i]!=null?'✅ listo':'⏳ esperando…'}</p>`).join('')}<button id="cn" class="pri" style="flex:none;width:240px">${n<need.length?'Empezar (faltantes = bots)':'¡Empezar!'}</button>`;$('cn').onclick=done};LU()});
  LU=null;need.forEach(i=>{if(CH_[i]==null)cfg[i].s=2})}
 function joinUI(){const st=$('st');st.innerHTML=`<h2>Unirme a una partida</h2><p>Escribe el código de sala que te dio el anfitrión:</p><input id="rc" maxlength="4" autocapitalize="characters" style="font-size:40px;text-align:center;width:220px;text-transform:uppercase;letter-spacing:6px;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);-webkit-user-select:text;user-select:text"><button id="cn" class="pri" style="flex:none;width:220px">Entrar</button><div id="ans" style="max-width:340px;text-align:center"></div>`;
- $('cn').onclick=async()=>{const c=$('rc').value.trim().toLowerCase();$('ans').textContent='Conectando…';
-  try{const room=await claude.use('room');if(!room)throw new Error('Las salas en línea no están disponibles en esta vista. Pídele al anfitrión que te invite como colaborador y abre el juego desde tu cuenta de Claude.');
-   RM=await room.join('mc-'+c);isG=true;RM.on('g',m=>{if(m.sameTab)myPeer=m.peer});RM.on('h',m=>rcv(m,o=>{if(o.to==='*'||o.to===myPeer)gmsg(o.m)}));
-   $('ans').textContent='Conectado. Buscando tu lugar…';const f=()=>{if(seatOk)return;emitC('g',{t:'hello'});setTimeout(f,2000)};f()}
-  catch(e){isG=false;$('ans').textContent='Error: '+(e.message||e.code||e)}}}
+ $('cn').onclick=()=>{const c=$('rc').value.trim().toLowerCase(),a=$('ans');if(c.length!==4){a.textContent='El código tiene 4 letras o números';return}
+  if(typeof Peer==='undefined'){a.textContent='No se pudo cargar PeerJS. Revisa tu internet.';return}
+  a.textContent='Conectando…';let done=0;const fail=m=>{if(!done){done=1;isG=false;a.textContent=m}};
+  const p=new Peer();PR=p;p.on('error',e=>fail(e.type==='peer-unavailable'?'No se encontró la sala. Revisa el código.':'Error: '+(e.type||e)));
+  p.on('open',()=>{const h=p.connect('mcol-'+c,{reliable:true});HC=h;h.on('open',()=>{done=1;isG=true;a.textContent='Conectado. Buscando tu lugar…';h.send({t:'hello'});setTimeout(()=>{if(!seatOk)a.textContent='La sala está llena o no te asignó lugar'},6000)});h.on('data',gmsg);h.on('close',()=>alert('Se perdió la conexión con el anfitrión'))});
+  setTimeout(()=>fail('No se pudo conectar. Revisa el código y tu internet.'),12000)}}
 function gmsg(m){if(m.t==='seat'){seatOk=1;$('st').innerHTML=`<h2>${m.e} ${m.n}</h2><p>¡Estás dentro! Espera a que el anfitrión empiece la partida.</p>`}else if(m.t==='hi')ME=m.me;else if(m.t==='s'){const ol=last.join(),op=P.map(p=>p.pos).join(),oc=P[ME]?P[ME].cash:0;({P,O,H,M,cur,last,logs,want}=m.s);if(last.join()!==ol)sfx('dice');else if(P.map(p=>p.pos).join()!==op)sfx('step');if(P[ME]&&oc){if(P[ME].cash>oc)sfx('coin');else if(P[ME].cash<oc)sfx('pay')}$('st').style.display='none';render()}else if(m.t==='a')ask(m.h,m.b).then(i=>gs({t:'r',i}))}
 function start(){
  P=cfg.map((c,i)=>({name:c.n||'J'+(i+1),bot:c.s===2,remote:c.s===3,id:i,on:c.s,e:EM[i],col:PC[i],pos:0,cash:1500,jail:0,k:0,out:false})).filter(p=>p.on);
