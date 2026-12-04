@@ -45,7 +45,7 @@ button:active{transform:translateY(1px)}
 #md{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sh{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:82dvh;overflow:auto;animation:up .2s}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-.bt{display:flex;gap:8px;margin-top:12px}
+.bt{display:flex;gap:8px;margin-top:12px}.bt.qz{flex-direction:column}
 .pc{text-align:center}.pc h3{margin:6px 0}.pc p{margin:4px 0;font-size:14px}
 .ph{border-radius:12px;padding:10px;font-size:34px;font-weight:800;background:var(--mid)}
 .row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -93,7 +93,7 @@ const xy=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const owned=pi=>S.map((s,i)=>i).filter(i=>O[i]===pi);
 const full=(pi,i)=>GR[S[i].g].every(j=>O[j]===pi);
 function say(t){logs.unshift(t);logs.length=Math.min(logs.length,4);render()}
-function ask(html,btns=[],who=-1,tm=0){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns,tm);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';if(tm&&!isG)setT(()=>{md.style.display='none';r(btns[0][0])});md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';if(tm&&!isG)clrT();r(b.dataset.i)}}})}
+function ask(html,btns=[],who=-1,tm=0){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns,tm);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt${btns.length>3?' qz':''}">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';if(tm&&!isG)setT(()=>{md.style.display='none';r(tm===2?'t':btns[0][0])});md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';if(tm&&!isG)clrT();r(b.dataset.i)}}})}
 async function show(pi,html,btns){if(P[pi].bot){await sleep(1100);return btns[btns.length-1][0]}return ask(html,btns,pi,1)}
 function pcard(i){const s=S[i];let h=`<div class="pc"><div class="ph" style="background:${s.g?COL[s.g]:'var(--mid)'}">${s.e}</div><h3>${s.n}</h3>`;
  if(s.t==='p')h+=`<p>Precio $${s.pr}M · Casa $${s.hc}M</p><p>Alquiler: ${s.rn} · set completo ${s.rn*2}</p><p>Con casas: ${MU.slice(1).map(m=>m*s.rn).join(' · ')} (hotel)</p>`;
@@ -126,7 +126,7 @@ function liquidate(pi,need){const p=P[pi];while(p.cash<need){let i=owned(pi).fil
  if(i!=null){H[i]--;p.cash+=S[i].hc/2;continue}
  i=owned(pi).find(i=>!M[i]);if(i==null)break;M[i]=1;p.cash+=S[i].pr/2}}
 async function pay(pi,amt,to){const p=P[pi];if(p.cash<amt){liquidate(pi,amt);say(`${p.name} vende/hipoteca para pagar`)}
- if(p.cash<amt){await bankrupt(pi,to);return false}
+ if(p.cash<amt){if(await rescue(pi,amt,to))return true;await bankrupt(pi,to);return false}
  p.cash-=amt;if(to>=0)P[to].cash+=amt;sfx('pay');render();return true}
 async function bankrupt(pi,to,why){const p=P[pi];sfx('bust');say(why||`💥 ${p.name} quebró`);
  S.forEach((s,i)=>{if(O[i]===pi){H[i]=0;if(to>=0)O[i]=to;else{O[i]=-1;M[i]=0}}});
@@ -223,12 +223,81 @@ function bkPages(){const rn=28,cs=['Sin casas','🏠','🏠🏠','🏠🏠🏠',
  {t:'Intercambios',i:`${bkCd(COL.gr,'Cartagena 🏰','Tú das')}<div style="font-size:30px">⇄</div>${bkCd(COL.db,'Bogotá 🏔️','Tú recibes')}<b style="width:100%">+ dinero si quieres</b>`,x:'En tu turno toca <b>🤝 Intercambiar</b>: elige al jugador, qué propiedades das y recibes y cuánto dinero. El otro jugador acepta o rechaza. No se pueden intercambiar ciudades de grupos con casas.'},
  {t:'Tiempo y rendición',i:`<div style="font-size:44px;width:100%;font-weight:900;color:#e53935">⏱ 40s</div><div style="font-size:28px;width:100%">⏰ ⏰ ⏰ ➜ 🚪</div><span class="bb">🏳️ Rendirse</span>`,x:'Tienes <b>40 segundos</b> por decisión. Si no tiras, pierdes el turno; con <b>3 turnos seguidos</b> sin jugar sales de la partida. El botón <b>🏳️ Rendirse</b> te saca voluntariamente.'},
  {t:'Jugar con amigos',i:`<div style="font-size:40px;width:100%">📱 📱 📱</div><div style="font-size:34px;font-weight:900;letter-spacing:6px;width:100%">K7QF</div>`,x:'<b>Anfitrión:</b> pon a tus amigos en <b>📱 Amigo</b> y toca ¡Jugar! para recibir un código de 4 letras. <b>Amigos:</b> abren el juego, tocan <b>Unirme</b> y escriben el código. Si alguien se desconecta, un bot juega por él.'},
+ {t:'Pregunta de salvación',i:'<div style="font-size:44px;width:100%">🧠</div><div style="width:100%;font-weight:800">¿Cuál es la capital de Colombia?</div><span class="bb">Bogotá</span><span class="bb">Cali</span><span class="bb">Medellín</span><span class="bb">Cartagena</span>',x:'Si te quedas en quiebra tienes <b>una sola oportunidad por partida</b>: responde una pregunta de cultura general de Colombia con 4 opciones. Si aciertas, el banco paga tu deuda y te quedas con <b>$200M</b>. Si fallas o se acaba el tiempo (40 s), quiebras. Los bots responden al azar.'},
  {t:'¿Cómo se gana?',i:'<div style="font-size:70px;width:100%">🏆</div>',x:'Si te quedas sin dinero y sin nada que vender, quiebras. <b>Gana el último jugador que sigue en pie.</b> ¡Que gane el mejor negociante!'}]}
 function book(i,d=0){const B=bkPages(),el=$('bk');bi=Math.max(0,Math.min(B.length-1,i));const p=B[bi];el.style.display='flex';
  el.innerHTML=`<div class="bkc"><div class="bkp${d?(d>0?' fln':' flp'):''}"><div class="il">${p.i}</div><h2>${p.t}</h2><div class="bkx">${p.x}</div><div class="pn">${bi+1} / ${B.length}</div></div><div class="bkb"><button data-b="-1" ${bi?'':'disabled'}>◀</button><button data-b="0">✕ Cerrar</button><button data-b="1" class="pri" ${bi<B.length-1?'':'disabled'}>▶</button></div></div>`;
  el.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const v=+b.dataset.b;if(!v)el.style.display='none';else book(bi+v,v)};
  let x0=0;el.ontouchstart=e=>{x0=e.touches[0].clientX};el.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)book(bi+(dx<0?1:-1),dx<0?1:-1)}}
 let bi=0;
+const QZ=[
+["¿Cuál es la capital de Colombia?","Bogotá","Medellín","Cali","Cartagena"],
+["¿Cuántos departamentos tiene Colombia?","32","28","30","36"],
+["¿Quién escribió «Cien años de soledad»?","Gabriel García Márquez","Álvaro Mutis","Jorge Isaacs","Fernando Vallejo"],
+["¿Cuál es el principal río que cruza Colombia de sur a norte?","Magdalena","Amazonas","Orinoco","Putumayo"],
+["¿Cuáles son los colores de la bandera, de arriba hacia abajo?","Amarillo, azul y rojo","Rojo, amarillo y azul","Azul, amarillo y rojo","Amarillo, rojo y verde"],
+["¿Qué líder comandó la campaña que triunfó en la Batalla de Boyacá en 1819?","Simón Bolívar","José de San Martín","Antonio José de Sucre","Antonio Nariño"],
+["¿En qué fecha se celebra la independencia de Colombia?","20 de julio","7 de agosto","12 de octubre","9 de abril"],
+["¿Qué producto es el más emblemático de Colombia en el mundo?","Café","Trigo","Té","Arroz"],
+["¿Qué cantante colombiana interpretó «Hips Don't Lie»?","Shakira","Karol G","Greeicy","Marbelle"],
+["¿Qué artista colombiano interpreta «Mi Gente»?","J Balvin","Maluma","Feid","Camilo"],
+["¿Qué ciclista colombiano ganó el Tour de Francia 2019?","Egan Bernal","Nairo Quintana","Rigoberto Urán","Miguel Ángel López"],
+["¿Qué ciudad es conocida como la «Ciudad de la Eterna Primavera»?","Medellín","Cali","Bucaramanga","Pereira"],
+["¿Qué ciudad es conocida como «La Heroica»?","Cartagena","Barranquilla","Santa Marta","Tunja"],
+["¿Qué ciudad celebra el Carnaval de Negros y Blancos?","Pasto","Popayán","Neiva","Ibagué"],
+["¿De qué región es originaria la cumbia?","Caribe","Andina","Pacífica","Orinoquía"],
+["¿Cuál es la capital del Valle del Cauca?","Cali","Armenia","Manizales","Neiva"],
+["¿Cuál es el pico más alto de Colombia?","Pico Cristóbal Colón","Nevado del Huila","Nevado del Ruiz","Pico Humboldt"],
+["¿Sobre qué océanos tiene costas Colombia?","Atlántico (Caribe) y Pacífico","Solo el Atlántico","Solo el Pacífico","Índico y Pacífico"],
+["¿Cuál es la moneda de Colombia?","Peso colombiano","Bolívar","Sol","Quetzal"],
+["¿De qué región es típica la bandeja paisa?","Antioquia","Santander","Valle del Cauca","Nariño"],
+["¿De qué ciudad es típico el ajiaco santafereño?","Bogotá","Cali","Barranquilla","Cartagena"],
+["¿Dónde se encuentra Caño Cristales, el «río de los cinco colores»?","Serranía de La Macarena","Parque Tayrona","Parque Chingaza","Los Nevados"],
+["¿Junto a qué río está ubicada Barranquilla?","Magdalena","Cauca","Atrato","Sinú"],
+["¿En qué año ganó García Márquez el Premio Nobel de Literatura?","1982","1972","1992","2002"],
+["¿Qué artista colombiano es famoso por sus esculturas y pinturas «gorditas»?","Fernando Botero","Débora Arango","Alejandro Obregón","Edgar Negret"],
+["¿A qué cultura pertenece la Ciudad Perdida de la Sierra Nevada?","Tayrona","Muisca","Quimbaya","Tolima"],
+["¿Con qué laguna se asocia la leyenda de El Dorado?","Guatavita","Tota","Fúquene","Sochagota"],
+["¿En qué departamento está el Parque Arqueológico de San Agustín?","Huila","Cauca","Nariño","Tolima"],
+["¿Cuál de estos departamentos NO hace parte del Eje Cafetero?","Atlántico","Quindío","Risaralda","Caldas"],
+["¿Quién escribió la novela «La Vorágine»?","José Eustasio Rivera","Jorge Isaacs","Tomás Carrasquilla","Eduardo Caballero Calderón"],
+["¿Quién escribió la novela «María»?","Jorge Isaacs","José Eustasio Rivera","Gabriel García Márquez","Álvaro Mutis"],
+["¿Cuál es la capital del departamento de Antioquia?","Medellín","Rionegro","Envigado","Bello"],
+["¿De qué departamento es capital Leticia?","Amazonas","Putumayo","Caquetá","Guainía"],
+["¿Cuál es la capital del departamento del Atlántico?","Barranquilla","Soledad","Malambo","Sabanalarga"],
+["¿Qué isla colombiana es famosa por su «mar de siete colores»?","San Andrés","Gorgona","Malpelo","Barú"],
+["¿Qué isla del Pacífico fue prisión y hoy es parque natural?","Gorgona","Providencia","Barú","Tierra Bomba"],
+["¿Qué ciclista colombiano ganó el Giro de Italia 2014?","Nairo Quintana","Egan Bernal","Rigoberto Urán","Fernando Gaviria"],
+["¿Quién fue el goleador del Mundial de Brasil 2014?","James Rodríguez","Radamel Falcao","Juan Cuadrado","Teófilo Gutiérrez"],
+["¿En qué año ganó Colombia su única Copa América?","2001","1993","2004","1999"],
+["¿A qué futbolista colombiano se le conoce como «El Pibe»?","Carlos Valderrama","Faustino Asprilla","Freddy Rincón","René Higuita"],
+["¿Con qué ingrediente principal se hace la arepa?","Maíz","Trigo","Arroz","Yuca"],
+["¿De qué se hace la aguapanela?","Panela (caña de azúcar)","Cacao","Café","Maíz"],
+["¿Qué es el sancocho?","Una sopa","Un postre","Una bebida","Un pan"],
+["¿Cuál es el deporte nacional de Colombia?","Tejo","Fútbol","Ciclismo","Béisbol"],
+["¿Cuál es el ave nacional de Colombia?","Cóndor de los Andes","Colibrí","Guacamaya","Tucán"],
+["¿Cuál es la flor nacional de Colombia?","Orquídea (Cattleya trianae)","Rosa","Girasol","Heliconia"],
+["¿Cuál es el árbol nacional de Colombia?","Palma de cera del Quindío","Ceiba","Guayacán","Roble"],
+["¿Cuál es la capital del departamento del Meta?","Villavicencio","Yopal","Arauca","Mocoa"],
+["¿En cuántas cordilleras se dividen los Andes colombianos?","3","2","4","5"],
+["¿En qué ciudad se inauguró el primer metro del país en 1995?","Medellín","Bogotá","Cali","Barranquilla"],
+["¿En qué ciudad se celebra el Festival de la Leyenda Vallenata?","Valledupar","Barranquilla","Cartagena","Sincelejo"],
+["¿En qué ciudad se celebra la Feria de las Flores con sus silleteros?","Medellín","Manizales","Pereira","Bucaramanga"],
+["¿Qué ciudad es conocida como la capital mundial de la salsa?","Cali","Barranquilla","Medellín","Cartagena"],
+["¿Qué ciudad es conocida como la «Ciudad Blanca»?","Popayán","Pasto","Tunja","Cúcuta"],
+["¿Cuál es la ciudad más antigua de Colombia aún existente?","Santa Marta","Cartagena","Bogotá","Cali"],
+["¿Qué fortaleza famosa protege Cartagena de Indias?","Castillo de San Felipe de Barajas","Castillo de Chapultepec","Fuerte El Morro","Sacsayhuamán"],
+["¿De qué ciudad es la actriz Sofía Vergara?","Barranquilla","Medellín","Bogotá","Cali"],
+["¿Cuál es la capital del departamento de Boyacá?","Tunja","Duitama","Sogamoso","Chiquinquirá"],
+["¿Quién compuso la música del Himno Nacional de Colombia?","Oreste Sindici","Rafael Núñez","José Asunción Silva","Guillermo Uribe Holguín"]];
+let QD=[];
+async function rescue(pi,amt,to){const p=P[pi];if(p.rescued)return false;p.rescued=true;
+ if(!QD.length)QD=sh(QZ);const q=QD.pop(),op=sh(q.slice(1));
+ say(`🧠 ${p.name} está en quiebra: ¡pregunta de salvación!`);let ok;
+ if(p.bot){await sleep(1200);ok=Math.random()<.5}
+ else{const r=await ask(`<div class="pc"><div class="ph" style="background:#fcd116;color:#1d1a14">🧠 ¡Última oportunidad!</div><p>Estás en quiebra (debes $${amt}M). Si aciertas, pagamos tu deuda y te quedas con $200M. Solo una vez por partida.</p><h3>${q[0]}</h3></div>`,op.map((o,k)=>[String(k),o]),pi,2);ok=r!=='t'&&op[+r]===q[1]}
+ if(ok){say(`🎉 ¡Correcto! ${p.name} se salva: deuda pagada y $200M`);sfx('win');if(to>=0)P[to].cash+=amt;p.cash=200;render();return true}
+ say(`❌ ${p.name} falló. Era: ${q[1]}`);if(!p.bot)await ask(`<div class="pc"><div class="ph" style="background:#c62828;color:#fff">❌ Incorrecto</div><p>La respuesta era: <b>${q[1]}</b></p></div>`,[['o','Continuar','pri']],pi,1);return false}
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let cfg=[{n:'Tú',s:1},{n:'Don Paisa',s:2},{n:'La Costeña',s:0},{n:'El Rolo',s:0}];
 function setup(){const st=$('st');st.style.display='flex';
@@ -279,7 +348,7 @@ async function trade(pi){const me=P[pi],ot=P.map((p,k)=>k).filter(k=>k!==pi&&!P[
 const tx=(to,m)=>{if(to==='*'){for(const k in CN)CN[k].open&&CN[k].send(m)}else if(CN[to]&&CN[to].open)CN[to].send(m)};
 const emitC=(t,o)=>{if(HC&&HC.open)HC.send(o)};
 function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P,O,H,M,cur,last,logs,want,tl:TL}})},60)}
-function rask(pi,html,btns,tm){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];if(tm)clrT();r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns});if(tm)setT(()=>{tx(CH_[P[pi].id],{t:'c'});RR[pi]&&RR[pi](btns[0][0])})})}
+function rask(pi,html,btns,tm){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];if(tm)clrT();r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns});if(tm)setT(()=>{tx(CH_[P[pi].id],{t:'c'});RR[pi]&&RR[pi](tm===2?'t':btns[0][0])})})}
 function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();manage(pi).then(armBtn)}else if(m.t==='tr'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();trade(pi).then(armBtn)}else if(m.t==='sur'&&cur===pi&&want)surrender(pi)}
 function drop(id){const pi=P.findIndex(p=>p.id===id);if(pi<0||!P[pi].remote)return;const p=P[pi];p.remote=false;p.bot=true;say(`📴 ${p.name} se desconectó: ahora juega un bot`);if(RR[pi])RR[pi](RB[pi].slice(-1)[0][0]);if(want&&cur===pi)press(want)}
 function gIn(peer,o){let k=Object.keys(CH_).find(k=>CH_[k]===peer);
