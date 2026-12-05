@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Monopoly Colombia</title>
+<title>PAISANOPOLY</title><meta name="apple-mobile-web-app-title" content="Paisanopoly">
 <style>
 :root{--bg:#fff3cf;--fg:#1d1a14;--card:#fffdf6;--cell:#fdf3d0;--line:#c9b878;--mid:#ffe9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--fg:#f3ecd8;--card:#1a2540;--cell:#22304f;--line:#44577f;--mid:#16213a;color-scheme:dark}}
@@ -19,9 +19,9 @@ body{background:var(--bg);color:var(--fg);font-family:ui-rounded,system-ui,-appl
 .band{width:100%;height:24%;display:flex;justify-content:center;align-items:center;gap:1px}
 .e{font-size:12px;line-height:1.1;margin-top:1px}
 .k .e{font-size:19px;margin-top:6px}
-.nm{font-size:5.2px;font-weight:800;line-height:1}
-.nm.sm{font-size:4.2px}
-.pr{font-size:5px;opacity:.7}
+.nm{font-size:6.2px;font-weight:800;line-height:1}
+.nm.sm{font-size:5.2px}.nm.xs{font-size:4.2px}
+.pr{font-size:6px;opacity:.7}
 .c u{position:absolute;left:0;right:0;bottom:0;height:3px}
 .tks{position:absolute;left:0;right:0;bottom:3px;display:flex;flex-wrap:wrap;justify-content:center}
 .tk{width:12px;height:12px;border-radius:50%;border:1px solid #fff;font-size:8px;font-style:normal;display:flex;align-items:center;justify-content:center;margin:0 -1px;line-height:1}
@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--fg);font-family:ui-rounded,system-ui,-appl
 .ht{width:9px;height:5px;background:#d00;border:.5px solid #fff;display:block}
 #mid{grid-area:2/2/11/11;background:linear-gradient(160deg,var(--mid),var(--cell));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;text-align:center}
 .flag{width:100%;border-radius:8px;padding:5px;background:linear-gradient(#fcd116 50%,#003893 50% 75%,#ce1126 75%);color:#fff;font-weight:900;letter-spacing:3px;font-size:21px;text-shadow:0 1px 3px #000}
-.sub{font-size:11px;font-weight:800;letter-spacing:4px}
+.sub{font-size:11px;font-weight:800;letter-spacing:.3px}
 .dice{font-size:54px;line-height:1}.tm{font-weight:900;color:#e53935;margin-left:6px}
 .turn{font-weight:800;font-size:14px}
 .lg{font-size:11px;opacity:.85;line-height:1.3;min-height:56px;width:100%}
@@ -75,10 +75,12 @@ textarea{width:100%;max-width:340px;height:90px;font-size:12px;border-radius:12p
 #cam{left:50%;top:8px;transform:translateX(-50%);font-size:13px;padding:5px 12px;white-space:nowrap}
 #cm{left:6px;right:6px;bottom:6px;font-size:12px;padding:5px 10px}
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cg button{padding:8px 2px;font-size:11px;line-height:1.2}.cg button b{font-size:28px;display:block}
+#tb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:800;font-size:14px;z-index:45;box-shadow:0 4px 14px #0005;max-width:92vw;display:none;text-align:center}
+table.sm{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}table.sm td,table.sm th{padding:5px 3px;text-align:center;border-bottom:1px solid var(--line)}table.sm td:nth-child(2){text-align:left}
 </style></head><body>
 <div id="app"><div id="pl"></div><div id="vp"><div id="bd"></div><div id="cam"></div><div id="cm"></div></div>
-<div id="bar"><button id="br" class="pri" disabled>🎲 Tirar</button><button id="bm" disabled>🏠 Propiedades</button><button id="be" disabled>⏭ Terminar</button></div><div id="bar"><button id="bt" disabled>🤝 Intercambiar</button><button id="bw" disabled>🏳️ Rendirse</button><button id="bz" style="flex:none;width:52px;padding:13px 0">🎥</button><button id="bs" style="flex:none;width:52px;padding:13px 0">🔊</button></div></div>
-<div id="md"></div><div id="bk"></div><div id="nb"></div>
+<div id="bar"><button id="br" class="pri" disabled>🎲 Tirar</button><button id="bm" disabled>🏠 Propiedades</button><button id="be" disabled>⏭ Terminar</button></div><div id="bar"><button id="bt" disabled>🤝 Intercambiar</button><button id="bw" disabled>🏳️ Rendirse</button><button id="bz" style="flex:none;width:52px;padding:13px 0">🎥</button><button id="bs" style="flex:none;width:52px;padding:13px 0">🔊</button></div><div id="bar"><button id="bq" disabled>💬 Mensajes y emojis</button></div></div>
+<div id="md"></div><div id="bk"></div><div id="nb"></div><div id="tb"></div>
 <div id="st"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -100,7 +102,7 @@ const xy=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const owned=pi=>S.map((s,i)=>i).filter(i=>O[i]===pi);
 const full=(pi,i)=>GR[S[i].g].every(j=>O[j]===pi);
 function say(t){logs.unshift(t);logs.length=Math.min(logs.length,4);render()}
-function ask(html,btns=[],who=-1,tm=0){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns,tm);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt${btns.length>3?' qz':''}">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';if(tm&&!isG)setT(()=>{md.style.display='none';r(tm===2?'t':btns[0][0])});md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';if(tm&&!isG)clrT();r(b.dataset.i)}}})}
+function ask(html,btns=[],who=-1,tm=0){if(who>=0&&P[who]&&P[who].remote)return rask(who,html,btns,tm);return new Promise(r=>{const md=$('md');md.innerHTML=`<div class="sh">${html}<div class="bt${btns.length>3?' qz':''}">${btns.map(([id,t,c])=>`<button data-i="${id}" class="${c||''}">${t}</button>`).join('')}</div></div>`;md.style.display='flex';ASKR=r;if(tm&&!isG)setT(()=>{md.style.display='none';ASKR=null;r(tm===2?'t':btns[0][0])});md.onclick=e=>{const b=e.target.closest('button');if(b){md.style.display='none';if(tm&&!isG)clrT();ASKR=null;r(b.dataset.i)}}})}
 async function show(pi,html,btns){if(P[pi].bot){await sleep(1100);return btns[btns.length-1][0]}return ask(html,btns,pi,1)}
 function pcard(i){const s=S[i];let h=`<div class="pc"><div class="ph" style="background:${s.g?COL[s.g]:'var(--mid)'}">${s.e}</div><h3>${s.n}</h3>`;
  if(s.t==='p')h+=`<p>Precio $${s.pr}M · Casa $${s.hc}M</p><p>Alquiler: ${s.rn} · set completo ${s.rn*2}</p><p>Con casas: ${MU.slice(1).map(m=>m*s.rn).join(' · ')} (hotel)</p>`;
@@ -116,11 +118,11 @@ function render(){
   const tk=P.filter(p=>!p.out&&p.pos===i).map(p=>`<b class="tk${p===cp?' me':''}" style="background:${p.col}">${p.e}</b>`).join('');
   const band=s.t==='p'?`<div class="band" style="background:${COL[s.g]}">${H[i]>4?'<i class="ht"></i>':'<i class="hs"></i>'.repeat(H[i])}</div>`:'';
   const own=O[i]>=0?`<u style="background:${P[O[i]].col}"></u>`:'';
-  h+=`<div class="c${i%10==0?' k':''}${M[i]?' mo':''}" style="grid-area:${r}/${c}" data-i="${i}">${band}<div class="e">${s.e}</div><div class="nm${s.n.length>9?' sm':''}">${s.n}</div>${s.pr?`<div class="pr">${s.pr}</div>`:''}${own}<div class="tks">${tk}</div></div>`});
- h+=`<div id="mid"><div class="flag">MONOPOLY</div><div class="sub">COLOMBIA 🇨🇴</div><div class="dice">${DI[last[0]-1]}${DI[last[1]-1]}</div><div class="turn">${cp.e} Turno de ${cp.name}${TL>0?`<span class="tm">⏱ ${TL}s</span>`:''}</div><div class="lg">${logs.map(l=>`<div>${l}</div>`).join('')}</div></div>`;
+  h+=`<div class="c${i%10==0?' k':''}${M[i]?' mo':''}" style="grid-area:${r}/${c}" data-i="${i}">${band}<div class="e">${s.e}</div><div class="nm${s.n.length>10?' xs':s.n.length>8?' sm':''}">${s.n}</div>${s.pr?`<div class="pr">${s.pr}</div>`:''}${own}<div class="tks">${tk}</div></div>`});
+ h+=`<div id="mid"><div class="flag">PAISANOPOLY</div><div class="sub">¡La tierra es de quien la compra!</div><div class="dice">${DI[last[0]-1]}${DI[last[1]-1]}</div><div class="turn">${cp.e} Turno de ${cp.name}${LM?` <small>(ronda ${Math.min(RD+1,LM)}/${LM})</small>`:''}${TL>0?`<span class="tm">⏱ ${TL}s</span>`:''}</div><div class="lg">${logs.map(l=>`<div>${l}</div>`).join('')}</div></div>`;
  $('bd').innerHTML=h;
  $('pl').innerHTML=P.map((p,i)=>`<div class="chip${i===cur?' on':''}${p.out?' out':''}" style="--c:${p.col}">${p.e}<span>${p.away?'📴 ':''}${p.name}</span><b>$${p.cash}M</b></div>`).join('');
- const mine=isG?cur===ME:!P[cur].remote;$('br').disabled=!(mine&&want==='roll');$('be').disabled=!(mine&&want==='end');$('bm').disabled=!(mine&&want);$('bt').disabled=!(mine&&want);$('bw').disabled=!(mine&&want);$('cm').textContent=logs[0]||'';if(!isG)bc()}
+ const mine=isG?cur===ME:!P[cur].remote;$('br').disabled=!(mine&&want==='roll');$('be').disabled=!(mine&&want==='end');$('bm').disabled=!(mine&&want);$('bt').disabled=!(mine&&want);$('bw').disabled=!(mine&&want);$('cm').textContent=logs[0]||'';$('bq').disabled=!P.length;if(!isG)bc()}
 const btn=w=>new Promise(r=>{want=w;res=r;armBtn();render()});
 function press(w){if(want===w&&res){const r=res;res=null;want='';clrT();render();r()}}
 const isDbl=d=>d[0]===d[1];
@@ -141,7 +143,7 @@ function toJail(pi){const p=P[pi];sfx('jail');p.pos=10;p.jail=3;say(`👮 ${p.na
 function liquidate(pi,need){const p=P[pi];while(p.cash<need){let i=owned(pi).filter(i=>H[i]>0).sort((a,b)=>H[b]-H[a])[0];
  if(i!=null){H[i]--;p.cash+=S[i].hc/2;continue}
  i=owned(pi).find(i=>!M[i]);if(i==null)break;M[i]=1;p.cash+=S[i].pr/2}}
-async function pay(pi,amt,to){const p=P[pi];if(p.cash<amt){liquidate(pi,amt);say(`${p.name} vende/hipoteca para pagar`)}
+async function pay(pi,amt,to){const p=P[pi];if(p.cash<amt){if(p.bot||!owned(pi).some(i=>H[i]>0||!M[i]))liquidate(pi,amt);else await debtUI(pi,amt);if(p.cash>=amt)say(`${p.name} reunió el dinero para pagar`)}
  if(p.cash<amt){if(await rescue(pi,amt,to))return true;await bankrupt(pi,to);return false}
  p.cash-=amt;if(to>=0)P[to].cash+=amt;sfx('pay');render();return true}
 async function bankrupt(pi,to,why){const p=P[pi];sfx('bust');say(why||`💥 ${p.name} quebró`);
@@ -214,33 +216,34 @@ async function game(){
    if(!p.out&&!sk){if(p.bot){botPrep(pi);await sleep(500)}else{await btn('end');TOF=0}}
   }
   const alive=P.filter(x=>!x.out);
-  if(alive.length<2){over=true;try{localStorage.removeItem('mcol-save')}catch(e){}sfx('win');await ask(`<div class="pc"><div class="ph">🏆</div><h3>¡${alive[0].name} ganó!</h3><p>${alive[0].e} Se quedó con toda Colombia.</p></div>`,[['r','Jugar de nuevo','pri']]);setup();return}
-  cur=(cur+1)%P.length;
+  if(alive.length<2){await finish(0);return}
+  cur=(cur+1)%P.length;if(cur===0){RD++;if(LM&&RD>=LM){await finish(1);return}}
  }}
 const bkSq=(c,e)=>`<div style="width:34px;height:42px;border-radius:5px;background:var(--cell);border:1px solid var(--line);border-top:8px solid ${c};display:flex;align-items:center;justify-content:center;font-size:16px">${e}</div>`;
 const bkCd=(c,t,r,x='')=>`<div style="width:132px;background:var(--card);border:2px solid var(--line);border-radius:8px;overflow:hidden;text-align:center;font-size:11px;${x}"><div style="background:${c};padding:6px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008">${t}</div><div style="padding:6px;line-height:1.5">${r}</div></div>`;
 const bkMini=()=>{const cl=Object.values(COL);let h='<div style="display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);width:224px;height:224px;gap:2px">';
  for(let r=0;r<7;r++)for(let c=0;c<7;c++){if(!(r==0||r==6||c==0||c==6))continue;const k=(r==0||r==6)&&(c==0||c==6),em=r==6&&c==6?'🇨🇴':r==6&&c==0?'⛓️':r==0&&c==0?'🌸':r==0&&c==6?'👮':'';
   h+=`<div style="grid-area:${r+1}/${c+1};background:${k?'var(--mid)':'var(--cell)'};border:1px solid var(--line);border-top:5px solid ${k?'var(--line)':cl[(r*7+c)%8]};display:flex;align-items:center;justify-content:center;font-size:14px">${em}</div>`}
- return h+'<div style="grid-area:2/2/7/7;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;text-align:center;line-height:1.1;background:linear-gradient(#fcd116 50%,#003893 50% 75%,#ce1126 75%);color:#fff;border-radius:6px;text-shadow:0 1px 3px #000">MONO<br>POLY<br><span style="font-size:30px">↻</span></div></div>'};
+ return h+'<div style="grid-area:2/2/7/7;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;text-align:center;line-height:1.1;background:linear-gradient(#fcd116 50%,#003893 50% 75%,#ce1126 75%);color:#fff;border-radius:6px;text-shadow:0 1px 3px #000">PAISANO<br>POLY<br><span style="font-size:30px">↻</span></div></div>'};
 function bkPages(){const rn=28,cs=['Sin casas','🏠','🏠🏠','🏠🏠🏠','🏠🏠🏠🏠','🏨'],rs=[rn*2,...MU.slice(1).map(m=>m*rn)];
  return[
- {t:'Bienvenidos a Monopoly Colombia',i:'<div style="font-size:60px;width:100%">🇨🇴🎲🏙️</div><b style="width:100%">¡Compra Colombia ciudad por ciudad!</b>',x:'Compra ciudades, cobra alquileres, construye casas y hoteles y deja sin dinero a tus rivales. Gana el último jugador que quede en pie. Desliza o toca ▶ para pasar la página.'},
+ {t:'Bienvenidos a PAISANOPOLY',i:'<div style="font-size:60px;width:100%">🇨🇴🎲🏙️</div><b style="width:100%">¡La tierra es de quien la compra!</b>',x:'Compra ciudades, cobra alquileres, construye casas y hoteles y deja sin dinero a tus rivales. Gana el último jugador que quede en pie. Desliza o toca ▶ para pasar la página.'},
  {t:'El tablero',i:bkMini(),x:'Son 40 casillas en círculo y se avanza en el sentido de las agujas del reloj. Esquinas: <b>🇨🇴 Salida</b> (cobras $200M cada vez que pasas), <b>⛓️ Cárcel</b> (solo visita), <b>🌸 Feria de Flores</b> (descanso) y <b>👮 Ve a la cárcel</b>. Toca cualquier casilla para ver su ficha.'},
  {t:'Tu turno',i:`<div style="font-size:54px;width:100%;line-height:1">⚃ ⚂</div><b style="width:100%">= 7 casillas</b><div style="display:flex;gap:3px;margin-top:6px">${[0,1,2,3,4,5,6,7].map(k=>`<div style="width:30px;height:38px;border:1px solid var(--line);border-radius:5px;background:var(--cell);font-size:12px;display:flex;align-items:center;justify-content:center">${k==0?'🦅':k==7?'📍':k}</div>`).join('')}</div>`,x:'Toca <b>🎲 Tirar</b> y avanza lo que sumen los dados. Si sacas <b>dobles</b> tiras otra vez; con 3 dobles seguidos vas a la cárcel. Al terminar toca <b>⏭ Terminar</b>.'},
  {t:'Comprar propiedades',i:bkCd(COL.gr,'Cartagena 🏰','Precio <b>$320M</b><br>Alquiler $28M<br>Casa $200M'),x:'Si caes en una ciudad sin dueño puedes comprarla. Si decides no comprarla, o no te alcanza el dinero, <b>se subasta</b> entre todos los jugadores.'},
  {t:'Alquiler y grupos de color',i:`${bkSq(COL.gr,'🥁')}${bkSq(COL.gr,'💃')}${bkSq(COL.gr,'🏰')}<div style="width:100%;font-size:26px;font-weight:900">× 2</div>`,x:'Si caes en una propiedad ajena pagas alquiler a su dueño. Quien junta <b>todas las ciudades de un color</b> cobra el alquiler base doble, y además puede construir.'},
  {t:'Casas y hoteles',i:`<div style="display:flex;gap:4px;width:100%;justify-content:center">${cs.map((c,k)=>`<div style="flex:1;font-size:11px;line-height:1.3"><div style="font-size:${k?14:11}px;min-height:36px;display:flex;align-items:center;justify-content:center;word-break:break-all">${c}</div><b>$${rs[k]}M</b></div>`).join('')}</div><small style="width:100%">Alquiler en Cartagena 🏰</small>`,x:'Con el grupo completo, entra a <b>🏠 Propiedades</b> y construye: hasta 4 casas y después un hotel. Construye parejo: una casa en cada ciudad antes de poner la segunda. Mientras más casas, más alquiler.'},
  {t:'Transportes y servicios',i:`<div style="font-size:30px;width:100%">🚌 🚇 🚍 🚡</div><b style="width:100%">$25M · 50 · 100 · 200</b><div style="font-size:30px;width:100%">💡 💧</div><b style="width:100%">4× o 10× los dados</b>`,x:'Cuantos más transportes tengas, más cobras. En los servicios (EPM y Acueducto) el alquiler es 4 veces lo que sumen los dados, o 10 veces si el dueño tiene los dos.'},
- {t:'Hipotecas y deudas',i:bkCd('#888','Cali 💃 · HIPOTECADA','No cobra alquiler','filter:grayscale(1);opacity:.7'),x:'En <b>🏠 Propiedades</b> puedes hipotecar una ciudad sin casas: recibes la mitad de su precio, pero no cobra alquiler. Para recuperarla pagas esa mitad + 10%. Si debes más de lo que tienes, el juego vende casas e hipoteca por ti; si aun así no alcanza, quiebras.'},
+ {t:'Hipotecas y deudas',i:bkCd('#888','Cali 💃 · HIPOTECADA','No cobra alquiler','filter:grayscale(1);opacity:.7'),x:'En <b>🏠 Propiedades</b> puedes hipotecar una ciudad sin casas: recibes la mitad de su precio, pero no cobra alquiler. Para recuperarla pagas esa mitad + 10%. Si debes más de lo que tienes, tú eliges qué casas vender o qué propiedades hipotecar (30 segundos; si no eliges, el juego lo hace por ti). Si aun así no alcanza, quiebras.'},
  {t:'Cartas: Fortuna y Desgracia',i:`${bkCd('#2e9e5b','🍀 FORTUNA','¡Premio gordo del Baloto!<br><b>Cobra $200M</b>')}${bkCd('#c62828','💀 DESGRACIA','Temblor: pagas por cada casa y hotel')}`,x:'Las casillas <b>🎟️ Lotería</b> y <b>🤝 Minga</b> sacan una carta. Las de fortuna te regalan premios y las de desgracia te cobran, te hacen retroceder o te mandan a la cárcel.'},
  {t:'La cárcel',i:`<div style="font-size:50px;width:100%">⛓️</div><div style="width:100%;font-size:15px">🎲 Dobles &nbsp;·&nbsp; 💸 $50M &nbsp;·&nbsp; 🃏 Carta</div>`,x:'Vas a la cárcel al caer en 👮, con 3 dobles seguidos o por ciertas cartas. Para salir: saca dobles, paga $50M o usa una carta. Si fallas 3 veces, pagas $50M y sales. Preso también cobras alquileres.'},
  {t:'Subastas',i:`<div style="font-size:42px;width:100%">🔨</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><span class="bb">🦅 $10M</span><span class="bb">☕ $60M</span><span class="bb" style="background:#2e9e5b;color:#fff">🌺 $70M ✓</span><span class="bb" style="opacity:.5">🐆 pasa</span></div>`,x:'Cuando una propiedad se subasta, cada jugador por turno puede <b>pasar</b> o <b>subir $10M o $50M</b>. Quien se queda con la oferta más alta al final la gana y paga ese precio.'},
  {t:'Intercambios',i:`${bkCd(COL.gr,'Cartagena 🏰','Tú das')}<div style="font-size:30px">⇄</div>${bkCd(COL.db,'Bogotá 🏔️','Tú recibes')}<b style="width:100%">+ dinero si quieres</b>`,x:'En tu turno toca <b>🤝 Intercambiar</b>: elige al jugador, qué propiedades das y recibes y cuánto dinero. El otro jugador acepta o rechaza. No se pueden intercambiar ciudades de grupos con casas.'},
- {t:'Tiempo y rendición',i:`<div style="font-size:44px;width:100%;font-weight:900;color:#e53935">⏱ 40s</div><div style="font-size:28px;width:100%">⏰ ⏰ ⏰ ➜ 🚪</div><span class="bb">🏳️ Rendirse</span>`,x:'Tienes <b>40 segundos</b> por decisión. Si no tiras, pierdes el turno; con <b>3 turnos seguidos</b> sin jugar sales de la partida. El botón <b>🏳️ Rendirse</b> te saca voluntariamente.'},
+ {t:'Tiempo y rendición',i:`<div style="font-size:44px;width:100%;font-weight:900;color:#e53935">⏱ 40s</div><div style="font-size:28px;width:100%">⏰ ⏰ ⏰ ➜ 🚪</div><span class="bb">🏳️ Rendirse</span>`,x:'Tienes <b>40 segundos</b> por decisión y <b>30 segundos</b> para gestionar propiedades, intercambiar o juntar dinero. Si no tiras, pierdes el turno; con <b>3 turnos seguidos</b> sin jugar sales de la partida. El botón <b>🏳️ Rendirse</b> te saca voluntariamente.'},
  {t:'Jugar con amigos',i:`<div style="font-size:40px;width:100%">📱 📱 📱</div><div style="font-size:34px;font-weight:900;letter-spacing:6px;width:100%">K7QF</div>`,x:'<b>Anfitrión:</b> pon a tus amigos en <b>📱 Amigo</b> y toca ¡Jugar! para recibir un código de 4 letras. <b>Amigos:</b> abren el juego, tocan <b>Unirme</b> y escriben el código. Si alguien pierde la señal, un bot juega por él y el juego intenta reconectarlo solo; si cerró la página, la abre de nuevo y toca «Volver a la sala». Si el anfitrión se cae, puede tocar «Continuar partida anterior» y todos regresan con el mismo código.'},
  {t:'Pregunta de salvación',i:'<div style="font-size:44px;width:100%">🧠</div><div style="width:100%;font-weight:800">¿Cuál es la capital de Colombia?</div><span class="bb">Bogotá</span><span class="bb">Cali</span><span class="bb">Medellín</span><span class="bb">Cartagena</span>',x:'Si te quedas en quiebra tienes <b>una sola oportunidad por partida</b>: responde una pregunta de cultura general de Colombia con 4 opciones. Si aciertas, el banco paga tu deuda y te quedas con <b>$200M</b>. Si fallas o se acaba el tiempo (40 s), quiebras. Los bots responden al azar.'},
- {t:'¿Cómo se gana?',i:'<div style="font-size:70px;width:100%">🏆</div>',x:'Si te quedas sin dinero y sin nada que vender, quiebras. <b>Gana el último jugador que sigue en pie.</b> ¡Que gane el mejor negociante!'}]}
+ {t:'Mensajes y emojis',i:'<div style="font-size:36px;width:100%">😂 😎 🔥 👏</div><span class="bb">¡Trato hecho! 🤝</span><span class="bb">¡Me debes plata! 💸</span>',x:'Toca <b>💬 Mensajes y emojis</b> para mandar frases rápidas o emojis. Todos los jugadores los ven en pantalla.'},
+ {t:'¿Cómo se gana?',i:'<div style="font-size:70px;width:100%">🏆</div>',x:'Si te quedas sin dinero y sin nada que vender, quiebras. <b>Gana el último jugador que sigue en pie.</b> En modo rápido (30 o 50 turnos por jugador) gana quien tenga más patrimonio al terminar. Al final verás un resumen con el ranking. ¡Que gane el mejor negociante!'}]}
 function book(i,d=0){const B=bkPages(),el=$('bk');bi=Math.max(0,Math.min(B.length-1,i));const p=B[bi];el.style.display='flex';
  el.innerHTML=`<div class="bkc"><div class="bkp${d?(d>0?' fln':' flp'):''}"><div class="il">${p.i}</div><h2>${p.t}</h2><div class="bkx">${p.x}</div><div class="pn">${bi+1} / ${B.length}</div></div><div class="bkb"><button data-b="-1" ${bi?'':'disabled'}>◀</button><button data-b="0">✕ Cerrar</button><button data-b="1" class="pri" ${bi<B.length-1?'':'disabled'}>▶</button></div></div>`;
  el.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const v=+b.dataset.b;if(!v)el.style.display='none';else book(bi+v,v)};
@@ -328,17 +331,17 @@ fixCh();
 const pvH=()=>cfg.map((c,i)=>c.s?`<div style="display:flex;flex-direction:column;align-items:center;background:var(--card);border-bottom:3px solid ${PC[i]};border-radius:10px;padding:6px 8px;min-width:72px;font-size:11px"><span style="font-size:30px;line-height:1.1">${CHR[c.ch][0]}</span><b>${esc(c.n||'Jugador '+(i+1))}</b><span style="opacity:.7">${['','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</span></div>`:'').join('');
 const nin=(i,v)=>{cfg[i].n=v.replace(/[<>&"'`]/g,'');saveCfg();const p=$('pv');if(p)p.innerHTML=pvH()};
 const chHtml=(sel,tk)=>{const b=(x,k)=>`<button data-i="c${k}" ${tk(k)?'disabled':''} style="${sel===k?'background:#fcd116;color:#1d1a14;':''}${tk(k)?'opacity:.3':''}"><b>${x[0]}</b>${x[1]}</button>`,h=t=>`<p style="margin:8px 0 4px;font-size:12px;opacity:.7">${t}</p>`;
- return `<h3 style="margin:0">Elige tu ficha</h3>${h('Clásicas de Monopoly')}<div class="cg">${CHR.slice(0,10).map((x,k)=>b(x,k)).join('')}</div>${h('Originales de Colombia')}<div class="cg">${CHR.slice(10).map((x,k)=>b(x,k+10)).join('')}</div>`};
+ return `<h3 style="margin:0">Elige tu ficha</h3>${h('Clásicas')}<div class="cg">${CHR.slice(0,10).map((x,k)=>b(x,k)).join('')}</div>${h('Originales de Colombia')}<div class="cg">${CHR.slice(10).map((x,k)=>b(x,k+10)).join('')}</div>`};
 async function pickChar(i,cb){const r=await ask(chHtml(cfg[i].ch,k=>takenC(k,i)),[['x','Cerrar']]);if(r[0]==='c'){cfg[i].ch=+r.slice(1);EM[i]=CHR[cfg[i].ch][0]}cb()}
 async function pickG(cb){const r=await ask(chHtml(MYC,()=>false),[['x','Cerrar']]);if(r[0]==='c')MYC=+r.slice(1);cb()}
 function hAp(k,o){if(o.n){const n=String(o.n).replace(/[<>&"'`]/g,'').trim().slice(0,12);if(n)cfg[k].n=n}if(Number.isInteger(o.ch)&&o.ch>=0&&o.ch<CHR.length&&!takenC(o.ch,k)){cfg[k].ch=o.ch;EM[k]=CHR[o.ch][0]}}
 
 function setup(){const st=$('st');st.style.display='flex';
- st.innerHTML=`<div class="flag">🇨🇴 COLOMBIA 🇨🇴</div><h1>MONOPOLY</h1><p style="margin:0;opacity:.8;text-align:center">Compra ciudades, construye y arruina a tus rivales</p>`+cfg.map((c,i)=>`<div class="sr"><button class="ch" data-c="${i}">${CHR[c.ch][0]}</button><input value="${esc(c.n)}" maxlength="12" oninput="nin(${i},this.value)"><button class="dc" data-r="${i}">🎲</button><button data-k="${i}">${['⛔ No juega','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</button></div>`).join('')+`<small style="opacity:.7">Vista previa</small><div id="pv" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:340px">${pvH()}</div><button id="go" class="pri" style="flex:none;width:100%;max-width:340px;padding:16px;font-size:18px">¡Jugar!</button>${hasSave()?'<button id="rs" class="pri" style="flex:none;width:100%;max-width:340px">🔄 Continuar partida anterior</button>':''}${lastRoom()?`<button id="rr" class="pri" style="flex:none;width:100%;max-width:340px">🔄 Volver a la sala ${lastRoom().toUpperCase()}</button>`:''}<button id="rl" style="flex:none;width:100%;max-width:340px">📖 Libro de reglas</button><button id="jn" style="flex:none;width:100%;max-width:340px">📱 Unirme a la partida de un amigo</button><small id="er" style="color:#e53935"></small>`;
+ st.innerHTML=`<div class="flag">🇨🇴 COLOMBIA 🇨🇴</div><h1>PAISANOPOLY</h1><p style="margin:0;font-weight:800;text-align:center">¡La tierra es de quien la compra!</p>`+cfg.map((c,i)=>`<div class="sr"><button class="ch" data-c="${i}">${CHR[c.ch][0]}</button><input value="${esc(c.n)}" maxlength="12" oninput="nin(${i},this.value)"><button class="dc" data-r="${i}">🎲</button><button data-k="${i}">${['⛔ No juega','👤 Humano','🤖 Bot','📱 Amigo'][c.s]}</button></div>`).join('')+`<button id="mdur" style="flex:none;width:100%;max-width:340px">${DURT()}</button><small style="opacity:.7">Vista previa</small><div id="pv" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:340px">${pvH()}</div><button id="go" class="pri" style="flex:none;width:100%;max-width:340px;padding:16px;font-size:18px">¡Jugar!</button>${hasSave()?'<button id="rs" class="pri" style="flex:none;width:100%;max-width:340px">🔄 Continuar partida anterior</button>':''}${lastRoom()?`<button id="rr" class="pri" style="flex:none;width:100%;max-width:340px">🔄 Volver a la sala ${lastRoom().toUpperCase()}</button>`:''}<button id="rl" style="flex:none;width:100%;max-width:340px">📖 Libro de reglas</button><button id="jn" style="flex:none;width:100%;max-width:340px">📱 Unirme a la partida de un amigo</button><small id="er" style="color:#e53935"></small>`;
  st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=cfg[+b.dataset.k];c.s=(c.s+1)%4;fixCh();saveCfg();setup()});st.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{cfg[+b.dataset.r].n=rnm(+b.dataset.r);saveCfg();setup()});st.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickChar(+b.dataset.c,()=>{saveCfg();setup()}));
- $('jn').onclick=()=>joinUI();if($('rs'))$('rs').onclick=resumeGame;if($('rr'))$('rr').onclick=()=>joinUI(lastRoom(),1);$('rl').onclick=()=>book(0);$('go').onclick=async()=>{fixCh();saveCfg();if(cfg.filter(c=>c.s).length<2){$('er').textContent='Necesitas al menos 2 jugadores';return}if(cfg.some(c=>c.s===3))await lobby();start()}}
+ $('mdur').onclick=()=>{MODE=MODE===0?30:MODE===30?50:0;try{localStorage.setItem('mcMode',MODE)}catch(e){}$('mdur').textContent=DURT()};$('jn').onclick=()=>joinUI();if($('rs'))$('rs').onclick=resumeGame;if($('rr'))$('rr').onclick=()=>joinUI(lastRoom(),1);$('rl').onclick=()=>book(0);$('go').onclick=async()=>{fixCh();saveCfg();if(cfg.filter(c=>c.s).length<2){$('er').textContent='Necesitas al menos 2 jugadores';return}if(cfg.some(c=>c.s===3))await lobby();start()}}
 let PR=null,CN={},HC=null,RC='',bcT=0,seatOk=0,LU=null,TL=0,TOF=0,tEnd=0,tCb=null,TK={},GCODE='',GRC=0,TOKEN='',MYN='',MYC=-1;
-const setT=cb=>{tEnd=Date.now()+40000;tCb=cb;TL=40},clrT=()=>{tEnd=0;tCb=null;TL=0};
+const setT=(cb,ms=40000)=>{tEnd=Date.now()+ms;tCb=cb;TL=Math.ceil(ms/1000)},clrT=()=>{tEnd=0;tCb=null;TL=0};
 setInterval(()=>{if(isG||!tEnd)return;const s=Math.ceil((tEnd-Date.now())/1000);if(s<=0){const f=tCb;clrT();render();f&&f()}else if(s!==TL){TL=s;render()}},250);
 const armBtn=()=>{if(want&&P[cur]&&!P[cur].bot)setT(()=>{TOF=1;press(want)})};
 async function surrender(pi){const p=P[pi];await bankrupt(pi,-1,`🏳️ ${p.name} se rindió`);if(want&&cur===pi)press(want)}
@@ -380,9 +383,9 @@ async function trade(pi){const me=P[pi],ot=P.map((p,k)=>k).filter(k=>k!==pi&&!P[
 
 const tx=(to,m)=>{if(to==='*'){for(const k in CN)CN[k].open&&CN[k].send(m)}else if(CN[to]&&CN[to].open)CN[to].send(m)};
 const emitC=(t,o)=>{if(HC&&HC.open)HC.send(o)};
-function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P:P.map(({tok,...r})=>r),O,H,M,cur,last,logs,want,tl:TL}})},60)}
+function bc(){if(isG||!Object.keys(CH_).length||bcT)return;bcT=setTimeout(()=>{bcT=0;tx('*',{t:'s',s:{P:P.map(({tok,...r})=>r),O,H,M,cur,last,logs,want,tl:TL,rd:RD,lm:LM}})},60)}
 function rask(pi,html,btns,tm){return new Promise(r=>{RB[pi]=btns;RR[pi]=i=>{delete RR[pi];if(tm)clrT();r(i)};tx(CH_[P[pi].id],{t:'a',h:html,b:btns});if(tm)setT(()=>{tx(CH_[P[pi].id],{t:'c'});RR[pi]&&RR[pi](tm===2?'t':btns[0][0])})})}
-function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();manage(pi).then(armBtn)}else if(m.t==='tr'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){clrT();trade(pi).then(armBtn)}else if(m.t==='sur'&&cur===pi&&want)surrender(pi)}
+function hmsg(id,m){const pi=P.findIndex(p=>p.id===id);if(pi<0)return;if(m.t==='ch'){chatSend(pi,+m.k);return}if(m.t==='r'&&RR[pi])RR[pi](m.i);else if(m.t==='p'&&cur===pi)press(m.w);else if(m.t==='m'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){sess(pi,manage)}else if(m.t==='tr'&&cur===pi&&want&&!RR[pi]&&!P[pi].bot){sess(pi,trade)}else if(m.t==='sur'&&cur===pi&&want)surrender(pi)}
 function drop(id){const pi=P.findIndex(p=>p.id===id);if(pi<0||!P[pi].remote)return;const p=P[pi];p.remote=false;p.bot=true;p.away=true;say(`📴 ${p.name} se desconectó: juega un bot mientras vuelve`);if(RR[pi])RR[pi](RB[pi].slice(-1)[0][0]);if(want&&cur===pi)press(want)}
 function gIn(peer,o){let k=Object.keys(CH_).find(k=>CH_[k]===peer);
  if(o.t==='hello'){const tk=o.tok||peer,k2=Object.keys(TK).find(x=>TK[x]===tk);
@@ -397,7 +400,7 @@ const netMsg=t=>{const n=$('nb');n.textContent=t;n.style.display=t?'block':'none
 try{TOKEN=localStorage.getItem('mcol-tok')||''}catch(e){}
 if(!TOKEN){TOKEN=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('mcol-tok',TOKEN)}catch(e){}}
 const hasSave=()=>{try{return !!localStorage.getItem('mcol-save')}catch(e){return false}},lastRoom=()=>{try{return localStorage.getItem('mcol-room')}catch(e){return null}};
-const save=()=>{try{localStorage.setItem('mcol-save',JSON.stringify({P,O,H,M,cur,cfg,RC,DK,logs,last}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mcol-save',JSON.stringify({P,O,H,M,cur,cfg,RC,DK,logs,last,RD,LM}))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isG&&!(HC&&HC.open))gLost()});
 function hostNet(p){p.on('connection',hostConn);let L=0;
  const rc=()=>{if(!p.disconnected||p.destroyed){L=0;return}try{p.reconnect()}catch(e){}setTimeout(rc,3000)};
@@ -423,7 +426,7 @@ function gTry(c,ui){let done=0;try{PR&&PR.destroy()}catch(e){}
 function gLost(){if(!isG||GRC)return;GRC=1;netMsg('📡 Reconectando con el anfitrión…');
  const t=()=>gTry(GCODE,m=>{if(m===null){GRC=0;netMsg('✅ Reconectado');setTimeout(()=>netMsg(''),2000)}else setTimeout(t,3000)});t()}
 function resumeGame(){let d;try{d=JSON.parse(localStorage.getItem('mcol-save'))}catch(e){}if(!d)return;
- ({P,O,H,M,cur,logs,DK}=d);cfg=d.cfg;cfg.forEach((c,i)=>{if(c.ch==null)c.ch=10+i;EM[i]=CHR[c.ch][0]});last=d.last||[1,1];QD=[];want='';res=null;CH_={};TK={};CN={};
+ ({P,O,H,M,cur,logs,DK}=d);RD=d.RD||0;LM=d.LM||0;cfg=d.cfg;cfg.forEach((c,i)=>{if(c.ch==null)c.ch=10+i;EM[i]=CHR[c.ch][0]});last=d.last||[1,1];QD=[];want='';res=null;CH_={};TK={};CN={};
  P.forEach(p=>{if(p.tok)TK[p.id]=p.tok;if(p.remote){p.remote=false;p.bot=true;p.away=true}});
  const st=$('st');st.innerHTML='<h2>Restaurando partida…</h2>';
  openHost(d.RC).then(()=>{st.style.display='none';over=false;say('🔄 Partida restaurada. Código de sala: '+RC.toUpperCase());game()}).catch(e=>{st.innerHTML=`<h2>No se pudo restaurar</h2><p>${e.message||e.type||e}</p><button class="pri" onclick="location.reload()" style="flex:none;width:200px">Volver</button>`})}
@@ -433,10 +436,40 @@ function joinUI(pre,auto){const st=$('st');st.innerHTML=`<h2>Unirme a una partid
   a.textContent='Conectando…';
   gTry(c,m=>{if(m===null){a.textContent='Conectado. Buscando tu lugar…';setTimeout(()=>{if(!seatOk)a.textContent='La sala está llena o no te asignó lugar'},6000)}else a.textContent=m==='sala'?'No se encontró la sala. Revisa el código.':'No se pudo conectar. Revisa el código y tu internet.'})};
  $('cn').onclick=go;$('mc').onclick=()=>{MYN=$('mn').value;pickG(()=>joinUI($('rc').value))};$('mr').onclick=()=>{$('mn').value=NMS[Math.random()*NMS.length|0]};if(auto)go()}
-function gmsg(m){if(m.t==='seat'){seatOk=1;$('st').innerHTML=`<h2>${m.e} ${m.n}</h2><p>¡Estás dentro! Espera a que el anfitrión empiece la partida.</p>`}else if(m.t==='hi')ME=m.me;else if(m.t==='s'){const ol=last.join(),op=P.map(p=>p.pos).join(),oc=P[ME]?P[ME].cash:0,opa=P.map(p=>p.pos);({P,O,H,M,cur,last,logs,want}=m.s);P.forEach((p,k)=>{if(opa[k]!=null&&opa[k]!==p.pos)camFollow(k)});TL=m.s.tl||0;if(last.join()!==ol)sfx('dice');else if(P.map(p=>p.pos).join()!==op)sfx('step');if(P[ME]&&oc){if(P[ME].cash>oc)sfx('coin');else if(P[ME].cash<oc)sfx('pay')}$('st').style.display='none';render()}else if(m.t==='a')ask(m.h,m.b).then(i=>gs({t:'r',i}));else if(m.t==='c')$('md').style.display='none'}
+function gmsg(m){if(m.t==='seat'){seatOk=1;$('st').innerHTML=`<h2>${m.e} ${m.n}</h2><p>¡Estás dentro! Espera a que el anfitrión empiece la partida.</p>`}else if(m.t==='hi')ME=m.me;else if(m.t==='s'){const ol=last.join(),op=P.map(p=>p.pos).join(),oc=P[ME]?P[ME].cash:0,opa=P.map(p=>p.pos);({P,O,H,M,cur,last,logs,want}=m.s);P.forEach((p,k)=>{if(opa[k]!=null&&opa[k]!==p.pos)camFollow(k)});TL=m.s.tl||0;RD=m.s.rd||0;LM=m.s.lm||0;if(last.join()!==ol)sfx('dice');else if(P.map(p=>p.pos).join()!==op)sfx('step');if(P[ME]&&oc){if(P[ME].cash>oc)sfx('coin');else if(P[ME].cash<oc)sfx('pay')}$('st').style.display='none';render()}else if(m.t==='a')ask(m.h,m.b).then(i=>gs({t:'r',i}));else if(m.t==='chat'){toast(m.s);sfx('chat')}else if(m.t==='c')$('md').style.display='none'}
+let RD=0,LM=0,MODE=0,ASKR=null,CD={};
+try{MODE=+localStorage.getItem('mcMode')||0;if(![0,30,50].includes(MODE))MODE=0}catch(e){}
+const DURT=()=>MODE?`⚡ Modo rápido: ${MODE} turnos por jugador`:'⏳ Duración: normal (hasta que quede uno)';
+const nw=k=>P[k].cash+owned(k).reduce((a,i)=>a+(M[i]?S[i].pr/2:S[i].pr)+(S[i].hc?H[i]*S[i].hc:0),0);
+async function finish(lim){over=true;clrT();try{localStorage.removeItem('mcol-save')}catch(e){}
+ const rk=P.map((p,k)=>k).sort((a,b)=>(P[a].out-P[b].out)||nw(b)-nw(a)),w=P[rk[0]];sfx('win');
+ const rows=rk.map((k,n)=>{const p=P[k],pr=owned(k),hs=pr.reduce((a,i)=>a+(H[i]>4?0:H[i]),0),ht=pr.filter(i=>H[i]>4).length;
+  return `<tr${n?'':' style="font-weight:900;background:var(--mid)"'}><td>${n?n+1:'🏆'}</td><td>${p.e} ${p.name}${p.out?' 💥':''}</td><td>$${p.out?0:nw(k)}M</td><td>${pr.length}</td><td>${hs}🏠 ${ht}🏨</td></tr>`}).join('');
+ const h=`<div class="pc"><div class="ph">🏆</div><h3>¡${w.name} ganó!</h3><p>${lim?`Terminó el modo rápido (${LM} turnos): gana el mayor patrimonio.`:`${w.e} ¡La tierra es de quien la compra!`}</p></div><table class="sm"><tr><th></th><th>Jugador</th><th>Patrimonio</th><th>Prop.</th><th>Casas</th></tr>${rows}</table><p style="font-size:12px;opacity:.7;text-align:center;margin:8px 0 0">Rondas jugadas: ${lim?RD:RD+1}</p>`;
+ tx('*',{t:'a',h,b:[['o','Cerrar']]});await ask(h,[['r','Jugar de nuevo','pri']]);setup()}
+function forceClose(pi,id){const p=P[pi];if(p&&p.remote){tx(CH_[p.id],{t:'c'});RR[pi]&&RR[pi](id)}else if(ASKR){$('md').style.display='none';const r=ASKR;ASKR=null;r(id)}}
+async function sess(pi,fn){clrT();setT(()=>{say('⏱ Se acabó el tiempo');forceClose(pi,'x')},30000);try{await fn(pi)}finally{clrT();armBtn()}}
+async function debtUI(pi,amt){const p=P[pi];let to=0;setT(()=>{to=1;forceClose(pi,'x')},30000);
+ try{while(p.cash<amt){const mine=owned(pi);
+  let h=`<h3 style="margin:0">💸 Debes $${amt}M</h3><p>Tienes $${p.cash}M. Te faltan <b>$${amt-p.cash}M</b>: vende casas o hipoteca propiedades.</p>`;
+  mine.forEach(i=>{const s=S[i];h+=`<div class="row"><i class="dot" style="background:${s.g?COL[s.g]:'#888'}"></i><span>${s.e} ${s.n}${H[i]?' · '+(H[i]>4?'🏨':'🏠'.repeat(H[i])):''}${M[i]?' · hipotecada':''}</span>`;
+   if(canSell(i))h+=`<button data-i="s${i}">Vender 🏠 +${s.hc/2}</button>`;
+   if(!M[i]&&!H[i]&&!(s.g&&GR[s.g].some(j=>H[j])))h+=`<button data-i="m${i}">Hipotecar +${s.pr/2}</button>`;
+   h+='</div>'});
+  const r=await ask(h,[['x','🏳️ No puedo pagar']],pi);if(r==='x')break;
+  const i=+r.slice(1),s=S[i];if(r[0]==='s'&&canSell(i)){H[i]--;p.cash+=s.hc/2}else if(r[0]==='m'&&!M[i]&&!H[i]){M[i]=1;p.cash+=s.pr/2}
+  sfx('coin');render()}}finally{clrT()}
+ if(to&&p.cash<amt)liquidate(pi,amt)}
+const CHT=['¡Buena jugada! 👏','¡Qué mala suerte! 😅','¡Me debes plata! 💸','¡Apúrate, que me duermo! ⏰','¡Trato hecho! 🤝','¡Eso es mío! 🏠','¡Uy, no puede ser! 😱','¡Vamos, parceros! 🇨🇴','¡Gracias! 🙏','¡Jajaja! 😂','😂','😎','😡','😭','👏','🔥','💸','🎉','🤔','😱','🇨🇴','☕'],NMSG=10;
+let tbT=0;function toast(s){const t=$('tb');t.textContent=s;t.style.display='block';clearTimeout(tbT);tbT=setTimeout(()=>t.style.display='none',3500)}
+function chatSend(pi,k){const p=P[pi];if(!p||p.out||!Number.isInteger(k)||k<0||k>=CHT.length)return;const t=Date.now();if(CD[pi]&&t-CD[pi]<2500)return;CD[pi]=t;
+ const s=`${p.e} ${p.name}: ${CHT[k]}`;say('💬 '+s);toast(s);sfx('chat');tx('*',{t:'chat',s})}
+async function chatUI(){const me=isG?ME:(P[cur]&&!P[cur].bot&&!P[cur].remote?cur:P.findIndex(p=>!p.bot&&!p.remote&&!p.out));if(me==null||me<0)return;
+ const r=await ask(`<h3 style="margin:0 0 8px">💬 Mensajes rápidos</h3>${CHT.slice(0,NMSG).map((t,k)=>`<button data-i="q${k}" style="width:100%;margin:3px 0;text-align:left;padding:10px 12px">${t}</button>`).join('')}<p style="margin:10px 0 4px;font-size:12px;opacity:.7">Emojis</p><div class="cg" style="grid-template-columns:repeat(6,1fr)">${CHT.slice(NMSG).map((t,k)=>`<button data-i="q${k+NMSG}" style="padding:8px 0;font-size:24px">${t}</button>`).join('')}</div>`,[['x','Cerrar']]);
+ if(r[0]==='q'){const k=+r.slice(1);if(isG)gs({t:'ch',k});else chatSend(me,k)}}
 function start(){
  P=cfg.map((c,i)=>({name:c.n||'J'+(i+1),bot:c.s===2,remote:c.s===3,id:i,tok:TK[i]||'',on:c.s,e:EM[i],col:PC[i],pos:0,cash:1500,jail:0,k:0,out:false})).filter(p=>p.on);
- O=Array(40).fill(-1);H=Array(40).fill(0);M=Array(40).fill(0);cur=0;logs=['¡Que gane el mejor negociante!'];last=[1,1];want='';res=null;
+ O=Array(40).fill(-1);H=Array(40).fill(0);M=Array(40).fill(0);cur=0;RD=0;LM=MODE;logs=['¡Que gane el mejor negociante!'];last=[1,1];want='';res=null;
  DK={ch:{a:sh(CH),i:0},cc:{a:sh(CC),i:0}};over=false;$('st').style.display='none';P.forEach((p,k)=>{if(p.remote&&CH_[p.id]!=null)tx(CH_[p.id],{t:'hi',me:k})});render();game()}
 let AC=null,MG=null,snd=true,lastS={};
 try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}
@@ -444,14 +477,14 @@ function acx(){try{if(!AC){const C=self.AudioContext||self.webkitAudioContext;AC
  if(AC.state!=='running'){const r=AC.resume();r&&r.catch&&r.catch(()=>{})}}catch(e){}return AC}
 function unlock(){if(AC&&AC.state==='running')return;const a=acx();if(!a)return;try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}catch(e){}}
 function tone(f,d=.12,t='sine',v=.15,at=0,fe){try{const a=acx();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,s);if(fe)o.frequency.exponentialRampToValueAtTime(fe,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(MG);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start(s);o.stop(s+d+.03)}catch(e){}}
-const SFX={dice:()=>tone(200+Math.random()*300,.05,'square',.06),step:()=>tone(520,.05,'triangle',.08),buy:()=>{tone(660,.1,'square',.1);tone(880,.1,'square',.1,.1);tone(1320,.25,'square',.1,.2)},coin:()=>{tone(988,.08,'square',.08);tone(1319,.2,'square',.08,.08)},pay:()=>{tone(400,.15,'sawtooth',.1,0,200);tone(300,.2,'sawtooth',.1,.12,150)},card:()=>{tone(700,.08,'triangle',.12);tone(900,.08,'triangle',.12,.08);tone(1100,.12,'triangle',.12,.16)},jail:()=>{tone(220,.3,'sawtooth',.12,0,80);tone(110,.4,'square',.1,.25)},bust:()=>{[440,370,311,247].forEach((f,i)=>tone(f,.25,'sawtooth',.1,i*.2))},win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.2,'square',.1,i*.15))},house:()=>{tone(300,.06,'square',.1);tone(450,.1,'square',.1,.07)}};
+const SFX={dice:()=>tone(200+Math.random()*300,.05,'square',.06),step:()=>tone(520,.05,'triangle',.08),buy:()=>{tone(660,.1,'square',.1);tone(880,.1,'square',.1,.1);tone(1320,.25,'square',.1,.2)},coin:()=>{tone(988,.08,'square',.08);tone(1319,.2,'square',.08,.08)},pay:()=>{tone(400,.15,'sawtooth',.1,0,200);tone(300,.2,'sawtooth',.1,.12,150)},card:()=>{tone(700,.08,'triangle',.12);tone(900,.08,'triangle',.12,.08);tone(1100,.12,'triangle',.12,.16)},jail:()=>{tone(220,.3,'sawtooth',.12,0,80);tone(110,.4,'square',.1,.25)},bust:()=>{[440,370,311,247].forEach((f,i)=>tone(f,.25,'sawtooth',.1,i*.2))},win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.2,'square',.1,i*.15))},chat:()=>{tone(800,.06,'sine',.1);tone(1200,.08,'sine',.1,.07)},house:()=>{tone(300,.06,'square',.1);tone(450,.1,'square',.1,.07)}};
 const sfx=n=>{if(!snd||!SFX[n])return;const t=Date.now();if(lastS[n]&&t-lastS[n]<45)return;lastS[n]=t;try{SFX[n]()}catch(e){}};
 ['touchstart','touchend','pointerdown','click','keydown'].forEach(e=>document.addEventListener(e,unlock,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')acx()});
-$('bz').onclick=()=>{camOn=!camOn;$('bz').style.opacity=camOn?1:.4;if(!camOn)camReset()};$('bs').onclick=()=>{snd=!snd;if(snd)unlock();$('bs').textContent=snd?'🔊':'🔇'};
+$('bz').onclick=()=>{camOn=!camOn;$('bz').style.opacity=camOn?1:.4;if(!camOn)camReset()};$('bq').onclick=chatUI;$('bs').onclick=()=>{snd=!snd;if(snd)unlock();$('bs').textContent=snd?'🔊':'🔇'};
 const gs=o=>emitC('g',o);$('br').onclick=()=>isG?gs({t:'p',w:'roll'}):press('roll');$('be').onclick=()=>isG?gs({t:'p',w:'end'}):press('end');
-$('bm').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'m'})}else if(want&&!P[cur].bot&&!P[cur].remote){clrT();manage(cur).then(armBtn)}};
-$('bt').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'tr'})}else if(want&&!P[cur].bot&&!P[cur].remote){clrT();trade(cur).then(armBtn)}};
+$('bm').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'m'})}else if(want&&!P[cur].bot&&!P[cur].remote){sess(cur,manage)}};
+$('bt').onclick=()=>{if(isG){if(want&&cur===ME)gs({t:'tr'})}else if(want&&!P[cur].bot&&!P[cur].remote){sess(cur,trade)}};
 $('bw').onclick=async()=>{const ok=isG?(want&&cur===ME):(want&&!P[cur].bot&&!P[cur].remote);if(!ok)return;if(await ask('<div class="pc"><h3>🏳️ ¿Rendirte?</h3><p>Perderás tus propiedades y saldrás de la partida.</p></div>',[['n','Cancelar'],['y','Rendirme','pri']])==='y'){if(isG)gs({t:'sur'});else surrender(cur)}};
 $('bd').onclick=e=>{const c=e.target.closest('.c');if(c&&$('md').style.display!=='flex')ask(pcard(+c.dataset.i),[['x','Cerrar','pri']])};
 setup();
